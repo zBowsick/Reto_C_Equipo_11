@@ -264,6 +264,17 @@ CREATE INDEX idx_solicitud_cita_aprendiz
 CREATE INDEX idx_solicitud_cita_profesional
     ON solicitud_cita(id_profesional, estado);
 
+CREATE TABLE apunte_cita (
+    id_apunte       SERIAL PRIMARY KEY,
+    id_solicitud    INT NOT NULL REFERENCES solicitud_cita(id_solicitud) ON DELETE CASCADE,
+    id_profesional  INT NOT NULL REFERENCES usuario(id_usuario),
+    contenido       TEXT NOT NULL CHECK (length(trim(contenido)) > 0),
+    fecha_registro  TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_apunte_cita_solicitud_fecha
+    ON apunte_cita(id_solicitud, fecha_registro);
+
 -- ============================================================
 -- AUDITORIA
 -- Bitácora inmutable con snapshots JSON (HU-05, PA-05)

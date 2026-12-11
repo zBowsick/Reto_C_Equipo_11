@@ -19,7 +19,9 @@ export default function AppShell() {
   const { esAdmin, esProfesional } = useAuth();
   const titulo = pathname.startsWith("/atenciones/")
     ? "Ficha del aprendiz"
-    : TITULOS[pathname] ?? "Conecta";
+    : pathname.startsWith("/agenda/historial/")
+      ? "Historial del paciente"
+      : TITULOS[pathname] ?? "Conecta";
 
   return (
     <div className="flex min-h-screen bg-crema">
@@ -54,6 +56,14 @@ export default function AppShell() {
           <Outlet />
         </main>
       </div>
+      <NavLink
+        to="/c4"
+        aria-label="Abrir modelo C4"
+        title="Modelo C4"
+        className="fixed bottom-4 left-4 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-terracota text-xs font-bold text-white shadow-lg transition hover:bg-terracota/90 md:hidden"
+      >
+        C4
+      </NavLink>
     </div>
   );
 }

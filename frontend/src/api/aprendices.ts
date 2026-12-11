@@ -1,6 +1,7 @@
 import api from "./client";
 import type {
   Aprendiz,
+  AprendizCuenta,
   AprendizCreate,
   DuplicadoCheckResponse,
   TipoDocumentoAprendiz,
@@ -32,6 +33,17 @@ export const buscarAprendices = async (
 ): Promise<Aprendiz[]> => {
   const { data } = await api.get("/aprendices/", {
     params: { q, coordinacion_id, pagina, tamano },
+  });
+  return data;
+};
+
+export const buscarCuentasAprendiz = async (
+  q?: string,
+  pagina = 1,
+  tamano = 20,
+): Promise<AprendizCuenta[]> => {
+  const { data } = await api.get("/aprendices/cuentas", {
+    params: { q, pagina, tamano },
   });
   return data;
 };

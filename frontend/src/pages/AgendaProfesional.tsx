@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import Icon from "../components/ui/Icon";
 import {
@@ -32,6 +33,7 @@ const ETIQUETA_ESTADO: Record<SolicitudCita["estado"], string> = {
 };
 
 export default function AgendaProfesional() {
+  const navigate = useNavigate();
   const [disponibilidad, setDisponibilidad] = useState<DisponibilidadCita[]>([]);
   const [solicitudes, setSolicitudes] = useState<SolicitudCita[]>([]);
   const [inicio, setInicio] = useState("");
@@ -257,6 +259,15 @@ export default function AgendaProfesional() {
                         Rechazar
                       </button>
                     </div>
+                  )}
+                  {solicitud.estado === "CONFIRMADA" && (
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/agenda/historial/${solicitud.id_solicitud}`)}
+                      className="mt-3 rounded-lg bg-[#557263] px-3 py-2 text-[9px] font-bold text-white hover:bg-[#405b4c]"
+                    >
+                      Historial y apuntes
+                    </button>
                   )}
                 </div>
               ))}

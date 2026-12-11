@@ -163,6 +163,21 @@ export interface Aprendiz {
   fecha_registro: string;
 }
 
+export interface AprendizCuenta {
+  id_usuario: number;
+  tipo_documento: string;
+  numero_documento: string;
+  nombres: string;
+  apellidos: string;
+  correo_institucional: string;
+  telefono: string | null;
+  edad: number | null;
+  programa_formacion: string | null;
+  ficha: string | null;
+  sede: string | null;
+  activo: boolean;
+}
+
 export interface DuplicadoCheckResponse {
   existe: boolean;
   aprendiz: Aprendiz | null;
@@ -299,6 +314,29 @@ export interface SolicitudCita {
   estado: EstadoSolicitudCita;
   fecha_solicitud: string;
   fecha_respuesta: string | null;
+}
+
+export interface ApunteCita {
+  id_apunte: number;
+  id_solicitud: number;
+  id_profesional: number;
+  contenido: string;
+  fecha_registro: string;
+}
+
+export interface CitaHistorial {
+  id_solicitud: number;
+  fecha_hora_inicio: string;
+  fecha_hora_fin: string;
+  motivo: string;
+  apuntes: ApunteCita[];
+}
+
+export interface HistorialPaciente {
+  nombre_aprendiz: string;
+  tipo_documento: string;
+  numero_documento: string;
+  citas: CitaHistorial[];
 }
 
 export interface SolicitudCitaCreate {

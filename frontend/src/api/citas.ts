@@ -1,6 +1,8 @@
 import api from "./client";
 import type {
   DisponibilidadCita,
+  ApunteCita,
+  HistorialPaciente,
   ProfesionalCitas,
   SolicitudCita,
   SolicitudCitaCreate,
@@ -74,6 +76,26 @@ export async function responderSolicitud(
   const { data } = await api.patch<SolicitudCita>(
     `/citas/agenda/solicitudes/${id}`,
     { estado },
+  );
+  return data;
+}
+
+export async function obtenerHistorialPaciente(
+  idSolicitud: number,
+): Promise<HistorialPaciente> {
+  const { data } = await api.get<HistorialPaciente>(
+    `/citas/agenda/solicitudes/${idSolicitud}/historial`,
+  );
+  return data;
+}
+
+export async function agregarApunteCita(
+  idSolicitud: number,
+  contenido: string,
+): Promise<ApunteCita> {
+  const { data } = await api.post<ApunteCita>(
+    `/citas/agenda/solicitudes/${idSolicitud}/apuntes`,
+    { contenido },
   );
   return data;
 }

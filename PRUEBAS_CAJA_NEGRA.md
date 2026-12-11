@@ -26,6 +26,12 @@ Entorno:
 | CB-09 | Crear una cuenta administrativa temporal; cambiar su rol y desactivarla desde Gestión de usuarios. | Guardar cambios, mostrar el nuevo rol/estado y bloquear el login de la cuenta inactiva. | **Aprobado.** La interfaz mostró el rol coordinador y estado inactivo; el login respondió HTTP 403. La cuenta y sus eventos de auditoría de prueba se eliminaron. |
 | CB-10 | Abrir la edición de una cuenta existente desde Gestión de usuarios. | Mostrar campos personales, rol y estado. | **Aprobado visualmente.** Se comprobó el formulario, sin guardar cambios sobre cuentas existentes. |
 | CB-11 | Consultar especialistas disponibles para solicitar una cita. | Responder HTTP 200 con especialistas y horarios disponibles, o lista vacía si no hay agenda publicada. | **Bloqueado para reserva.** La API respondió HTTP 200 con lista vacía: actualmente no hay especialistas activos ni horarios futuros. No se envió ninguna cita. |
+| CB-12 | Buscar una cuenta de aprendiz por nombre en el apartado Aprendices. | Mostrar la cuenta coincidente sin confundirla con una ficha institucional. | **Aprobado tras el ajuste.** La búsqueda por nombre mostró la cuenta coincidente en “Cuentas de aprendices”. |
+| CB-13 | Buscar un nombre que no existe. | Mostrar el mensaje de que no hubo coincidencias. | **Aprobado.** Se mostró “No se encontraron aprendices con ese criterio.” |
+
+## Hallazgo de búsqueda
+
+La pantalla consultaba únicamente la tabla de fichas institucionales `aprendiz`, que no tenía registros, mientras las cuentas registradas estaban en `usuario`. Se agregó una consulta autenticada para cuentas con rol `APRENDIZ`; ahora la pantalla presenta ambas fuentes en bloques separados y la búsqueda de cuentas acepta nombre, documento o correo.
 
 ## Pendiente por disponibilidad
 
@@ -37,5 +43,12 @@ Para completar la prueba integral de citas:
 4. Verificar que la solicitud quede pendiente y que el horario deje de aparecer como libre.
 5. Iniciar sesión como profesional y confirmar o rechazar la solicitud; verificar el estado desde el portal aprendiz.
 6. Retirar los horarios y cuentas temporales usados para la prueba.
+
+Para el historial clínico de citas, completar además estas comprobaciones manuales:
+
+1. Confirmar una solicitud con la cuenta del profesional asignado y abrir **Historial y apuntes**.
+2. Guardar un apunte de al menos 10 caracteres y verificar que aparece en la cita correcta tras recargar.
+3. Confirmar otra cita del mismo paciente y verificar que ambas aparecen en orden cronológico.
+4. Intentar consultar o agregar apuntes desde otro profesional, desde una cuenta aprendiz y desde una cita no confirmada; el acceso debe ser rechazado.
 
 La edición visual del perfil propio debe repetirse con una sesión de aprendiz en el navegador; en esta ejecución se validó el GET/PATCH de perfil por API, pero no se guardaron cambios en perfiles reales.

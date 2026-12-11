@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Link } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import AppShell from "./components/layout/AppShell";
@@ -13,6 +13,7 @@ import Usuarios from "./pages/Usuarios";
 import RegistroAprendiz from "./pages/RegistroAprendiz";
 import PortalAprendiz from "./pages/PortalAprendiz";
 import AgendaProfesional from "./pages/AgendaProfesional";
+import HistorialPacientePage from "./pages/HistorialPaciente";
 
 function RutaProtegida({ children }: { children: React.ReactNode }) {
   const { sesion } = useAuth();
@@ -42,6 +43,24 @@ function RutaProfesional({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function PaginaC4() {
+  return (
+    <div className="fixed inset-0 z-50 bg-white">
+      <iframe
+        className="h-full w-full border-0"
+        src="/c4/index.html"
+        title="Modelo C4 de Conecta"
+      />
+      <Link
+        to="/"
+        className="fixed bottom-4 right-4 z-[60] rounded-xl bg-espresso px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-espresso/90"
+      >
+        Volver a Conecta
+      </Link>
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <AuthProvider>
@@ -67,6 +86,14 @@ export default function App() {
               </RutaAprendiz>
             }
           />
+          <Route
+            path="/c4"
+            element={
+              <RutaProtegida>
+                <PaginaC4 />
+              </RutaProtegida>
+            }
+          />
 
           <Route
             element={
@@ -85,6 +112,14 @@ export default function App() {
               element={
                 <RutaProfesional>
                   <AgendaProfesional />
+                </RutaProfesional>
+              }
+            />
+            <Route
+              path="agenda/historial/:idSolicitud"
+              element={
+                <RutaProfesional>
+                  <HistorialPacientePage />
                 </RutaProfesional>
               }
             />

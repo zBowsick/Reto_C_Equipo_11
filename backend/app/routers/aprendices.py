@@ -8,9 +8,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, or_
 
 from app.database import get_db
-from app.models import Aprendiz, TipoDocumentoAprendiz, Usuario
+from app.models import Aprendiz, Rol, RolNombre, TipoDocumentoAprendiz, Usuario
 from app.schemas import (
-    AprendizCreate, AprendizUpdate, AprendizOut, DuplicadoCheckResponse
+    AprendizCreate, AprendizUpdate, AprendizOut, AprendizCuentaOut,
+    DuplicadoCheckResponse,
 )
 from app.security import get_current_user, require_cualquier_rol
 from app.services.auditoria_service import registrar_auditoria
@@ -122,6 +123,39 @@ async def listar_aprendices(
         )
     if coordinacion_id:
         query = query.where(Aprendiz.id_coordinacion == coordinacion_id)
+    query = query.offset((pagina - 1) * tamano).limit(tamano)
+    result = await db.execute(query)
+    return result.scalars().all()
+
+
+@router.get(
+    "/cuentas",
+    response_model=list[AprendizCuentaOut],
+    summary="Buscar cuentas de acceso de aprendices",
+)
+async def listar_cuentas_aprendiz(
+    q: str | None = Query(None, description="Buscar por nombre, documento o correo"),
+    pagina: int = Query(1, ge=1),
+    tamano: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    _: Usuario = Depends(require_cualquier_rol),
+):
+    termino = q.strip() if q else ""
+    query = (
+        select(Usuario)
+        .join(Rol, Usuario.id_rol == Rol.id_rol)
+        .where(Rol.nombre == RolNombre.APRENDIZ.value)
+    )
+    if termino:
+        criterio = f"%{termino}%"
+        query = query.where(
+            or_(
+                (Usuario.nombres + " " + Usuario.apellidos).ilike(criterio),
+                Usuario.numero_documento.ilike(criterio),
+                Usuario.correo_institucional.ilike(criterio),
+            )
+        )
+    query = query.order_by(Usuario.apellidos, Usuario.nombres)
     query = query.offset((pagina - 1) * tamano).limit(tamano)
     result = await db.execute(query)
     return result.scalars().all()

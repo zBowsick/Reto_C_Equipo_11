@@ -22,10 +22,10 @@
 │  │  auth  │ │aprendices│ │atenciones │ │seguimient│ │indicadores│  │
 │  │  JWT   │ │+duplicado│ │+historial │ │+programac│ │+xlsx      │  │
 │  └────────┘ └──────────┘ └───────────┘ └──────────┘ └───────────┘  │
-│  ┌──────────┐ ┌──────────┐ ┌──────────────────────────────────────┐ │
-│  │citaciones│ │auditoria │ │  APScheduler (cron 07:00 Bogotá)     │ │
-│  │+envío    │ │(solo ADM)│ │  Recordatorios externos por correo   │ │
-│  └──────────┘ └──────────┘ └──────────────────────────────────────┘ │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌────────────────────────┐ │
+│  │citaciones│ │auditoria │ │ citas    │ │ APScheduler (07:00 BOG)│ │
+│  │+envío    │ │(solo ADM)│ │+apuntes  │ │ Recordatorios por mail│ │
+│  └──────────┘ └──────────┘ └──────────┘ └────────────────────────┘ │
 │                    ↕ SQLAlchemy async (asyncpg)                      │
 └──────────────────────────┬──────────────────────────────────────────┘
                            │
@@ -33,7 +33,7 @@
 │              PostgreSQL 15 (3FN)                                    │
 │  rol · coordinacion · usuario · aprendiz · atencion                 │
 │  seguimiento · citacion_comunicacion · programacion_seguimiento     │
-│  disponibilidad_profesional · solicitud_cita · auditoria           │
+│  disponibilidad_profesional · solicitud_cita · apunte_cita · auditoria │
 └─────────────────────────────────────────────────────────────────────┘
                            │
 ┌──────────────────────────▼──────────────────────────────────────────┐
@@ -114,6 +114,9 @@ APScheduler: cron 07:00 America/Bogotá
    se toman de su cuenta.
 4. El horario queda reservado mientras la solicitud está PENDIENTE.
 5. El especialista confirma o rechaza; el aprendiz puede cancelar su solicitud.
+6. Después de confirmar, el profesional asignado abre "Historial y apuntes".
+7. El historial reúne las citas confirmadas con ese paciente y permite anexar
+   apuntes confidenciales a cada cita; solo ese profesional puede consultarlos.
 ```
 
 ---
@@ -133,6 +136,7 @@ Las cuentas de aprendiz reciben siempre el rol `APRENDIZ` y solo acceden a su po
 ### Aprendices
 | Método | Ruta                                      | Descripción           | Roles              |
 |--------|-------------------------------------------|-----------------------|--------------------|
+| GET    | `/api/v1/aprendices/cuentas?q=`           | Buscar cuentas de acceso de aprendices | ADM, COORD, PROF |
 | GET    | `/api/v1/aprendices/verificar-duplicado`  | Chequeo no bloqueante | Todos              |
 | POST   | `/api/v1/aprendices/?forzar=bool`         | Crear aprendiz        | PROF, ADM          | 
 | GET    | `/api/v1/aprendices/?q=&coordinacion_id=` | Buscar (nombre/doc)   | Todos              |
@@ -176,6 +180,8 @@ Las cuentas de aprendiz reciben siempre el rol `APRENDIZ` y solo acceden a su po
 | PATCH | `/api/v1/citas/agenda/disponibilidad/{id}/desactivar` | Retirar horario libre | PROF |
 | GET | `/api/v1/citas/agenda/solicitudes` | Ver solicitudes recibidas | PROF |
 | PATCH | `/api/v1/citas/agenda/solicitudes/{id}` | Confirmar o rechazar | PROF |
+| GET | `/api/v1/citas/agenda/solicitudes/{id}/historial` | Historial de citas confirmadas del paciente | PROF asignado |
+| POST | `/api/v1/citas/agenda/solicitudes/{id}/apuntes` | Añadir apunte confidencial a una cita confirmada | PROF asignado |
 
 ### Indicadores
 | Método | Ruta | Descripción | Roles |
@@ -212,8 +218,9 @@ cp .env.example .env
 # Crear la base de datos y ejecutar schema:
 psql -U postgres -c "CREATE DATABASE conecta_db;"
 psql -U postgres -d conecta_db -f schema.sql
-# En bases existentes, aplicar la migración aditiva de perfil:
+# En bases existentes, aplicar las migraciones aditivas:
 psql -U postgres -d conecta_db -v ON_ERROR_STOP=1 -f migrations/2026_12_add_usuario_profile_fields.sql
+psql -U postgres -d conecta_db -v ON_ERROR_STOP=1 -f migrations/2026_12_add_apuntes_cita.sql
 
 uvicorn app.main:app --reload --port 8000
 # Documentación interactiva: http://localhost:8000/docs

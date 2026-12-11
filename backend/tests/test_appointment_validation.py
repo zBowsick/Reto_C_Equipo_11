@@ -1,9 +1,12 @@
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
 from pydantic import ValidationError
 
 from app.schemas import (
+    ApunteCitaCreate,
+    HistorialPacienteOut,
     DisponibilidadCreate,
     SolicitudCitaCreate,
     SolicitudCitaEstadoUpdate,
@@ -65,3 +68,39 @@ def test_specialist_can_only_confirm_or_reject_a_request():
     assert SolicitudCitaEstadoUpdate(estado="CONFIRMADA").estado == "CONFIRMADA"
     with pytest.raises(ValidationError):
         SolicitudCitaEstadoUpdate(estado="PENDIENTE")
+
+
+def test_appointment_note_must_contain_non_whitespace_text():
+    with pytest.raises(ValidationError):
+        ApunteCitaCreate(contenido="          ")
+
+    apunte = ApunteCitaCreate(contenido="  Se revisaron los avances del paciente.  ")
+    assert apunte.contenido == "Se revisaron los avances del paciente."
+
+
+def test_patient_history_serializes_appointments_and_notes():
+    fecha = datetime.now(timezone.utc)
+    historial = HistorialPacienteOut(
+        nombre_aprendiz="Ana García",
+        tipo_documento="TI",
+        numero_documento="12345678",
+        citas=[
+            SimpleNamespace(
+                id_solicitud=7,
+                fecha_hora_inicio=fecha,
+                fecha_hora_fin=fecha + timedelta(minutes=45),
+                motivo="Orientación por proceso académico.",
+                apuntes=[
+                    SimpleNamespace(
+                        id_apunte=3,
+                        id_solicitud=7,
+                        id_profesional=2,
+                        contenido="Se revisaron los avances del paciente.",
+                        fecha_registro=fecha,
+                    )
+                ],
+            )
+        ],
+    )
+
+    assert historial.citas[0].apuntes[0].id_apunte == 3

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F7F2EC">
+  <meta name="description" content="Explora la arquitectura C4 del Sistema de Atenciones Psicosociales Conecta del SENA.">
+  <title>Conecta · Modelo C4</title>
+  <link rel="stylesheet" href="./styles.css?v=20261211-light">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="Conecta, ir al inicio">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M8 20h9m6 0h9M17 20l3-7m0 14-3-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="7" cy="20" r="4"/><circle cx="20" cy="10" r="4"/><circle cx="20" cy="30" r="4"/><circle cx="33" cy="20" r="4"/>
+      </svg>
+      <span class="brand-word">conecta<span class="brand-dot">.</span></span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-caption">MODELO C4</span>
+    </a>
+    <nav class="top-nav" aria-label="Niveles C4">
+      <a href="#contexto">Contexto</a>
+      <a href="#contenedores">Piezas</a>
+      <a href="#componentes">Qué hace</a>
+      <a href="#codigo">Código</a>
+    </nav>
+    <div class="header-meta"><span class="status-dot"></span> ARQUITECTURA · 2026</div>
+  </header>
+
+  <aside class="scene-rail" aria-label="Progreso de la exploración">
+    <span class="rail-label">EXPLORAR</span>
+    <button class="rail-dot is-current" data-go="0" aria-label="Escena 1: Inicio" aria-current="step"></button>
+    <button class="rail-dot" data-go="1" aria-label="Escena 2: Contexto"></button>
+    <button class="rail-dot" data-go="2" aria-label="Escena 3: Contenedores"></button>
+    <button class="rail-dot" data-go="3" aria-label="Escena 4: Componentes"></button>
+    <button class="rail-dot" data-go="4" aria-label="Escena 5: Código"></button>
+    <button class="rail-dot" data-go="5" aria-label="Escena 6: Duplicados"></button>
+    <button class="rail-dot" data-go="6" aria-label="Escena 7: Citaciones y recordatorios"></button>
+    <button class="rail-dot" data-go="7" aria-label="Escena 8: Permisos"></button>
+    <button class="rail-dot" data-go="8" aria-label="Escena 9: API"></button>
+    <button class="rail-dot" data-go="9" aria-label="Escena 10: Pruebas"></button>
+    <button class="rail-dot" data-go="10" aria-label="Escena 11: Seguridad"></button>
+    <span class="rail-count"><b id="current-count">01</b><i>/ 11</i></span>
+  </aside>
+
+  <main id="main">
+    <section class="scene hero is-active" id="inicio" data-title="Inicio" aria-labelledby="hero-title">
+      <div class="hero-copy reveal">
+        <p class="eyebrow"><span class="eyebrow-line"></span> SISTEMA DE ATENCIONES PSICOSOCIALES · SENA</p>
+        <h1 id="hero-title">La arquitectura<br>que <em>conecta.</em></h1>
+        <p class="hero-lede">Una mirada clara al sistema que acompaña cada atención: desde la primera interacción hasta el seguimiento, con trazabilidad y permisos en cada paso.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#contexto">Explorar arquitectura <span aria-hidden="true">↘</span></a>
+          <a class="button button-outline download-button" href="./conecta-c4.png" download="conecta-modelo-c4.png">Guardar mapa como imagen <span aria-hidden="true">↓</span></a>
+          <span class="hero-note"><span class="scroll-mark">↓</span> DESLIZA PARA RECORRER</span>
+        </div>
+        <div class="hero-foot"><span>MODELO C4</span><span>·</span><span>11 ESCENAS</span><span>·</span><span>LECTURA 04 MIN</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+        <div class="orbit-core"><span class="core-halo"></span><svg viewBox="0 0 80 80"><path d="M14 40h16m20 0h16M30 40l10-18m0 36L30 40"/><circle cx="12" cy="40" r="7"/><circle cx="40" cy="17" r="7"/><circle cx="40" cy="63" r="7"/><circle cx="68" cy="40" r="7"/></svg><span>CON<br>ECTA</span></div>
+        <span class="orbit-tag tag-one">PERSONAS</span><span class="orbit-tag tag-two">ATENCIÓN</span><span class="orbit-tag tag-three">TRAZABILIDAD</span>
+        <span class="crosshair crosshair-one"></span><span class="crosshair crosshair-two"></span>
+        <span class="art-caption">SISTEMA · 01 / 04<br>UN RECORRIDO, CUATRO NIVELES</span>
+      </div>
+      <div class="hero-index"><span>01</span><i></i><span>11</span></div>
+    </section>
+
+    <section class="scene" id="contexto" data-title="Contexto" aria-labelledby="context-title">
+      <div class="scene-heading reveal"><div><p class="eyebrow"><span class="eyebrow-line"></span> NIVEL 01 · QUIÉN SE RELACIONA</p><h2 id="context-title">Quién usa Conecta<span class="accent-dot">.</span></h2></div><p class="scene-intro">Tres roles usan Conecta. El sistema guarda la historia y envía correos cuando se necesita.</p></div>
+      <div class="diagram-shell reveal">
+        <div class="diagram-topline"><span>DIAGRAMA DE CONTEXTO</span><span>PERSONAS · SISTEMA · EXTERNO</span><span class="diagram-id">C1 / 04</span></div>
+        <svg class="diagram diagram-context" viewBox="0 0 1120 430" role="img" aria-labelledby="context-svg-title context-svg-desc">
+          <title id="context-svg-title">Diagrama de contexto de Conecta</title><desc id="context-svg-desc">Administrador, coordinador y profesional psicosocial utilizan Conecta. El sistema envía correos de citación y recordatorio a través del servicio SMTP, a destinatarios correspondientes.</desc>
+          <defs><marker id="arrow-context" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8" fill="none" stroke="#cc7659" stroke-width="1.4"/></marker></defs>
+          <path class="link-line" d="M250 112 C330 112 338 185 425 185" marker-end="url(#arrow-context)"/><path class="link-line" d="M250 215H425" marker-end="url(#arrow-context)"/><path class="link-line" d="M250 318 C330 318 338 245 425 245" marker-end="url(#arrow-context)"/>
+          <path class="link-line link-dashed" d="M695 200H822" marker-end="url(#arrow-context)"/><path class="link-line link-dashed" d="M955 240v86" marker-end="url(#arrow-context)"/>
+          <text class="link-label" x="307" y="92">gestiona usuarios</text><text class="link-label" x="307" y="199">consulta indicadores</text><text class="link-label" x="306" y="303">registra y sigue atenciones</text><text class="link-label" x="725" y="184">envía correo</text><text class="link-label" x="970" y="291">citación / recordatorio</text>
+          <g class="diagram-node actor" transform="translate(26 75)"><rect width="224" height="76" rx="12"/><circle class="node-icon" cx="27" cy="27" r="8"/><text class="node-kicker" x="48" y="27">PERSONA · A1</text><text class="node-title" x="48" y="51">Administrador</text><text class="node-sub" x="18" y="67">Control total · usuarios · auditoría</text></g>
+          <g class="diagram-node actor" transform="translate(26 177)"><rect width="224" height="76" rx="12"/><circle class="node-icon node-icon-soft" cx="27" cy="27" r="8"/><text class="node-kicker" x="48" y="27">PERSONA · A2</text><text class="node-title" x="48" y="51">Coordinador</text><text class="node-sub" x="18" y="67">Indicadores agregados · XLSX</text></g>
+          <g class="diagram-node actor" transform="translate(26 279)"><rect width="224" height="76" rx="12"/><circle class="node-icon" cx="27" cy="27" r="8"/><text class="node-kicker" x="48" y="27">PERSONA · A3</text><text class="node-title" x="48" y="51">Profesional psicosocial</text><text class="node-sub" x="18" y="67">Atención · seguimiento · citación</text></g>
+          <g class="system-node" transform="translate(425 142)"><rect width="270" height="140" rx="20"/><path class="system-glow" d="M24 0h222"/><text class="system-overline" x="24" y="34">SISTEMA · C1</text><text class="system-title" x="24" y="72">Conecta</text><text class="system-sub" x="24" y="99">Atenciones psicosociales SENA</text><text class="system-sub system-sub-small" x="24" y="120">Historial · seguimiento · indicadores</text><circle cx="237" cy="42" r="6" class="system-pulse"/></g>
+          <g class="diagram-node external" transform="translate(822 160)"><rect width="250" height="81" rx="12"/><path class="mail-icon" d="M20 27h24v20H20z M20 28l12 10 12-10"/><text class="node-kicker" x="59" y="30">SISTEMA EXTERNO</text><text class="node-title" x="59" y="54">Servicio SMTP</text><text class="node-sub" x="20" y="71">aiosmtplib · correo real</text></g>
+          <g class="diagram-node recipient" transform="translate(822 326)"><rect width="250" height="65" rx="12"/><circle class="node-icon node-icon-soft" cx="27" cy="30" r="8"/><text class="node-kicker" x="48" y="27">DESTINATARIO</text><text class="node-title" x="48" y="48">Persona citada / profesional</text></g>
+        </svg>
+        <div class="diagram-legend"><span><i class="legend-dot role-dot"></i>Persona</span><span><i class="legend-dot system-dot"></i>Sistema principal</span><span><i class="legend-line"></i>Interacción documentada</span></div>
+      </div>
+      <div class="insight-strip reveal"><span class="insight-index">01 / CONTEXTO</span><p>El acceso depende del rol y, para profesionales, del vínculo con sus propios registros.</p><span class="insight-tag">ALCANCE CLARO</span></div>
+    </section>
+
+    <section class="scene" id="contenedores" data-title="Contenedores" aria-labelledby="container-title">
+      <div class="scene-heading reveal"><div><p class="eyebrow"><span class="eyebrow-line"></span> NIVEL 02 · LAS PIEZAS</p><h2 id="container-title">Las piezas principales<span class="accent-dot">.</span></h2></div><p class="scene-intro">La pantalla recibe la acción, las reglas la revisan y los datos se guardan o se envía un correo.</p></div>
+      <div class="diagram-shell reveal">
+        <div class="diagram-topline"><span>CONTENEDORES Y TECNOLOGÍAS</span><span>FRONTEND · API · DATOS · CORREO</span><span class="diagram-id">C2 / 04</span></div>
+        <svg class="diagram diagram-containers" viewBox="0 0 1120 420" role="img" aria-labelledby="container-svg-title container-svg-desc">
+          <title id="container-svg-title">Contenedores del sistema Conecta</title><desc id="container-svg-desc">El navegador con React 18 y TypeScript se comunica por HTTP REST y JWT Bearer con el backend FastAPI. El backend usa SQLAlchemy asíncrono con asyncpg hacia PostgreSQL 15 y aiosmtplib hacia un servicio SMTP externo. APScheduler ejecuta recordatorios.</desc>
+          <defs><marker id="arrow-container" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8" fill="none" stroke="#cc7659" stroke-width="1.4"/></marker></defs>
+          <path class="link-line" d="M257 213H385" marker-end="url(#arrow-container)"/><path class="link-line" d="M650 161 C715 161 711 115 780 115" marker-end="url(#arrow-container)"/><path class="link-line" d="M650 265 C715 265 711 312 780 312" marker-end="url(#arrow-container)"/><path class="link-line link-dashed" d="M535 125v-40h414v45" marker-end="url(#arrow-container)"/>
+          <text class="link-label" x="275" y="193">HTTPS · REST · JWT Bearer</text><text class="link-label" x="665" y="127">SQLAlchemy async · asyncpg</text><text class="link-label" x="670" y="297">SMTP · aiosmtplib</text><text class="link-label" x="705" y="70">APScheduler · 07:00 Bogotá</text>
+          <g class="container-node" transform="translate(28 158)"><rect width="229" height="110" rx="15"/><text class="node-kicker" x="20" y="28">CONTENEDOR · WEB</text><text class="node-title" x="20" y="56">Navegador</text><text class="node-sub" x="20" y="78">React 18 · TypeScript</text><text class="node-sub" x="20" y="96">Tailwind CSS · axios</text><circle cx="202" cy="25" r="5" class="status-dot-svg"/></g>
+          <g class="container-node container-main" transform="translate(385 125)"><rect width="265" height="176" rx="17"/><text class="node-kicker" x="22" y="31">CONTENEDOR · API</text><text class="node-title" x="22" y="62">Backend</text><text class="node-sub" x="22" y="84">FastAPI · Python 3.11+</text><path class="node-separator" d="M22 101h220"/><text class="node-mini" x="22" y="124">ROUTERS + SERVICIOS</text><text class="node-sub" x="22" y="147">JWT · RBAC · Auditoría</text><text class="node-sub" x="22" y="165">Scheduler · XLSX · correo</text></g>
+          <g class="container-node" transform="translate(780 72)"><rect width="282" height="92" rx="15"/><text class="node-kicker" x="20" y="27">CONTENEDOR · PERSISTENCIA</text><text class="node-title" x="20" y="54">PostgreSQL 15</text><text class="node-sub" x="20" y="74">Esquema relacional en 3FN</text><g class="db-stack"><ellipse cx="248" cy="35" rx="13" ry="5"/><path d="M235 35v30c0 3 6 6 13 6s13-3 13-6V35M235 49c0 3 6 6 13 6s13-3 13-6"/></g></g>
+          <g class="container-node external" transform="translate(780 270)"><rect width="282" height="86" rx="15"/><text class="node-kicker" x="20" y="26">CONTENEDOR EXTERNO · EMAIL</text><text class="node-title" x="20" y="52">Servicio SMTP</text><text class="node-sub" x="20" y="72">Citaciones + recordatorios</text><path class="mail-icon" d="M240 30h23v18h-23z M240 31l11.5 9 11.5-9"/></g>
+          <g class="small-note" transform="translate(380 345)"><rect width="282" height="38" rx="9"/><text x="16" y="24">APScheduler consulta programaciones pendientes cada día.</text></g>
+        </svg>
+        <div class="diagram-legend"><span><i class="legend-dot frontend-dot"></i>Interfaz</span><span><i class="legend-dot api-dot"></i>API</span><span><i class="legend-dot data-dot"></i>Persistencia</span><span><i class="legend-line legend-dash"></i>Proceso programado</span></div>
+      </div>
+      <div class="note-row reveal"><span class="note-label">FLUJO DE DATOS</span><span>El navegador nunca habla directo con la base de datos ni con SMTP: toda operación pasa por la API.</span></div>
+    </section>
+
+    <section class="scene" id="componentes" data-title="Componentes" aria-labelledby="components-title">
+      <div class="scene-heading reveal"><div><p class="eyebrow"><span class="eyebrow-line"></span> NIVEL 03 · QUÉ HACE CADA PARTE</p><h2 id="components-title">Las tareas por dentro<span class="accent-dot">.</span></h2></div><p class="scene-intro">Cada parte tiene una responsabilidad: mostrar información, aplicar reglas, guardar datos o dejar registro.</p></div>
+      <div class="component-layout reveal">
+        <div class="diagram-shell component-diagram">
+          <div class="diagram-topline"><span>COMPONENTES PRINCIPALES</span><span>WEB ↔ API ↔ PERSISTENCIA</span><span class="diagram-id">C3 / 04</span></div>
+          <svg class="diagram diagram-components" viewBox="0 0 1120 440" role="img" aria-labelledby="components-svg-title components-svg-desc">
+            <title id="components-svg-title">Componentes frontend y backend</title><desc id="components-svg-desc">El frontend incluye Login RBAC, Dashboard, Ficha de atención e Indicadores. La API agrupa routers de autenticación, aprendices, atenciones, seguimientos, citaciones, indicadores, usuarios y auditoría; servicios de auditoría, correo y programación; y modelos y esquemas conectados a PostgreSQL.</desc>
+            <defs><marker id="arrow-component" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8" fill="none" stroke="#cc7659" stroke-width="1.4"/></marker></defs>
+            <rect class="system-boundary" x="20" y="33" width="275" height="363" rx="17"/><rect class="system-boundary backend-boundary" x="335" y="33" width="565" height="363" rx="17"/><text class="boundary-title" x="42" y="61">CLIENTE WEB · REACT / TS</text><text class="boundary-title" x="357" y="61">BACKEND · FASTAPI / PYTHON</text>
+            <g class="component-card" transform="translate(42 87)"><rect width="230" height="57" rx="10"/><text class="node-kicker" x="15" y="23">ACCESO · RBAC</text><text class="node-title-small" x="15" y="44">Login + AuthContext</text></g>
+            <g class="component-card" transform="translate(42 157)"><rect width="230" height="57" rx="10"/><text class="node-kicker" x="15" y="23">OPERACIÓN DIARIA</text><text class="node-title-small" x="15" y="44">Dashboard · Aprendices</text></g>
+            <g class="component-card component-highlight" transform="translate(42 227)"><rect width="230" height="57" rx="10"/><text class="node-kicker" x="15" y="23">CASO + SEGUIMIENTO</text><text class="node-title-small" x="15" y="44">FichaAtencion · 2 tabs</text></g>
+            <g class="component-card" transform="translate(42 297)"><rect width="230" height="57" rx="10"/><text class="node-kicker" x="15" y="23">LECTURA AGREGADA</text><text class="node-title-small" x="15" y="44">Indicadores · exportar XLSX</text></g>
+            <path class="link-line" d="M272 119h44v96h35" marker-end="url(#arrow-component)"/><path class="link-line" d="M272 255h79" marker-end="url(#arrow-component)"/><path class="link-line link-dashed" d="M272 325h48V292h31" marker-end="url(#arrow-component)"/>
+            <g class="component-card" transform="translate(351 85)"><rect width="240" height="105" rx="11"/><text class="node-kicker" x="16" y="25">ROUTERS · DOMINIO</text><text class="node-title-small" x="16" y="49">auth · aprendices</text><text class="node-title-small" x="16" y="69">atenciones · seguimientos</text><text class="node-title-small" x="16" y="89">citaciones · indicadores</text></g>
+            <g class="component-card" transform="translate(609 85)"><rect width="263" height="105" rx="11"/><text class="node-kicker" x="16" y="25">ADMINISTRACIÓN</text><text class="node-title-small" x="16" y="52">usuarios · auditoría</text><text class="node-sub" x="16" y="76">Usuarios / roles solo ADM</text><text class="node-sub" x="16" y="94">Bitácora solo ADM</text></g>
+            <g class="component-card component-highlight" transform="translate(351 214)"><rect width="240" height="101" rx="11"/><text class="node-kicker" x="16" y="25">SERVICIOS</text><text class="node-title-small" x="16" y="51">auditoria_service</text><text class="node-title-small" x="16" y="72">correo_service · scheduler</text><text class="node-sub" x="16" y="91">snapshots · SMTP · cron</text></g>
+            <g class="component-card" transform="translate(609 214)"><rect width="263" height="101" rx="11"/><text class="node-kicker" x="16" y="25">SEGURIDAD + CONTRATOS</text><text class="node-title-small" x="16" y="52">security.py · JWT / require_roles</text><text class="node-title-small" x="16" y="73">schemas.py · Pydantic v2</text><text class="node-sub" x="16" y="92">models.py · SQLAlchemy</text></g>
+            <g class="component-card database-card" transform="translate(351 337)"><rect width="521" height="39" rx="9"/><text class="node-kicker" x="16" y="25">database.py · Engine async · get_db  →  PostgreSQL 15</text></g>
+            <path class="link-line link-dashed" d="M471 315v18" marker-end="url(#arrow-component)"/><path class="link-line link-dashed" d="M740 315v18" marker-end="url(#arrow-component)"/>
+          </svg>
+        </div>
+        <aside class="component-aside"><p class="eyebrow">UNA REGLA QUE ATRAVIESA</p><div class="rule-orbit"><span class="rule-core">RBAC</span><i class="rule-dot dot-a"></i><i class="rule-dot dot-b"></i><i class="rule-dot dot-c"></i></div><h3>El permiso no vive en una sola pantalla.</h3><p>Se valida desde el acceso y vuelve a aplicarse en cada operación de API sobre los datos.</p><span class="aside-foot">JWT · require_roles · propietario del registro</span></aside>
+      </div>
+      <div class="note-row reveal"><span class="note-label">PERSISTENCIA</span><span>El modelo indicado enumera nueve tablas: rol, coordinación, usuario, aprendiz, atención, seguimiento, citación_comunicación, programación_seguimiento y auditoría.</span></div>
+    </section>
+
+    <section class="scene" id="codigo" data-title="Código" aria-labelledby="code-title">
+      <div class="scene-heading reveal"><div><p class="eyebrow"><span class="eyebrow-line"></span> NIVEL 04 · CÓMO SE ORDENA</p><h2 id="code-title">Cómo se organiza por dentro<span class="accent-dot">.</span></h2></div><p class="scene-intro">Una vista sencilla de las carpetas del proyecto. No se inventan detalles que no aparecen en la información entregada.</p></div>
+      <div class="code-layout reveal">
+        <div class="tree-panel">
+          <div class="tree-top"><span class="tree-dot"></span><span class="tree-dot"></span><span class="tree-dot"></span><span class="tree-path">/ conecta</span><span class="tree-badge">MAPA DE MÓDULOS</span></div>
+          <div class="tree-content">
+            <div class="tree-row tree-root"><span class="tree-chevron">⌄</span><span class="tree-folder">▣</span><strong>backend/</strong><span class="tree-hint">API + dominio</span></div>
+            <div class="tree-row indent-1"><span class="tree-file">schema.sql</span><span class="tree-comment">DDL + semillas</span></div>
+            <div class="tree-row indent-1"><span class="tree-file">app/main.py</span><span class="tree-comment">FastAPI + lifespan</span></div>
+            <div class="tree-row indent-1"><span class="tree-file">config.py · database.py</span><span class="tree-comment">Settings + sesión async</span></div>
+            <div class="tree-row indent-1"><span class="tree-file">models.py · schemas.py</span><span class="tree-comment">SQLAlchemy + Pydantic</span></div>
+            <div class="tree-row indent-1"><span class="tree-file">security.py</span><span class="tree-comment">JWT + require_roles</span></div>
+            <div class="tree-row indent-1 tree-folder-row"><span class="tree-chevron">⌄</span><span class="tree-folder">▣</span><strong>routers/</strong></div>
+            <div class="tree-row indent-2"><span class="tree-file">auth · aprendices · atenciones</span></div>
+            <div class="tree-row indent-2"><span class="tree-file">seguimientos · citaciones · indicadores</span></div>
+            <div class="tree-row indent-2"><span class="tree-file">usuarios · auditoria</span></div>
+            <div class="tree-row indent-1 tree-folder-row"><span class="tree-chevron">⌄</span><span class="tree-folder">▣</span><strong>services/</strong></div>
+            <div class="tree-row indent-2"><span class="tree-file">auditoria_service · correo_service</span></div>
+            <div class="tree-row indent-2"><span class="tree-file">scheduler.py</span><span class="tree-comment">recordatorio 07:00</span></div>
+            <div class="tree-row tree-root tree-root-gap"><span class="tree-chevron">⌄</span><span class="tree-folder">▣</span><strong>frontend/</strong><span class="tree-hint">experiencia</span></div>
+            <div class="tree-row indent-1"><span class="tree-file">src/App.tsx · context/AuthContext.tsx</span><span class="tree-comment">rutas + sesión</span></div>
+            <div class="tree-row indent-1"><span class="tree-file">api/ · components/ · pages/</span><span class="tree-comment">cliente + vistas</span></div>
+            <div class="tree-row indent-1"><span class="tree-file">pages/</span><span class="tree-comment">Login · Dashboard · Aprendices · Ficha · Indicadores · Auditoría</span></div>
+          </div>
+        </div>
+        <aside class="code-aside"><span class="eyebrow">LECTURA DEL NIVEL</span><div class="code-stat"><b>08</b><span>routers de dominio documentados</span></div><div class="code-stat"><b>03</b><span>servicios transversales</span></div><div class="code-stat"><b>09</b><span>tablas declaradas en PostgreSQL</span></div><div class="code-aside-note"><span class="tiny-spark">✳</span><p>El detalle de clases, contratos completos y relaciones físicas depende de los archivos fuente y el esquema SQL íntegro.</p></div></aside>
+      </div>
+    </section>
+
+    <section class="scene" id="duplicados" data-title="Detección de duplicados" aria-labelledby="duplicate-title">
+      <div class="scene-heading reveal"><div><p class="eyebrow"><span class="eyebrow-line"></span> CUANDO YA EXISTE UNA PERSONA</p><h2 id="duplicate-title">Avisar antes de repetir,<br><em>sin bloquear.</em></h2></div><p class="scene-intro">Conecta muestra la posible coincidencia. La persona decide si cancela o continúa.</p></div>
+      <div class="flow-panel reveal">
+        <div class="flow-topline"><span>ALTA DE APRENDIZ</span><span>ALERTA NO BLOQUEANTE</span><span class="diagram-id">01 / 03</span></div>
+        <div class="flow-track">
+          <article class="flow-step"><span class="flow-number">01</span><span class="flow-icon icon-form">▤</span><h3>Completa el formulario</h3><p>Documento, tipo y datos del aprendiz.</p><span class="flow-code">formulario web</span></article>
+          <span class="flow-connector"><i></i></span>
+          <article class="flow-step"><span class="flow-number">02</span><span class="flow-icon">⌕</span><h3>Verifica coincidencia</h3><p>Consulta por tipo y número de documento.</p><span class="flow-code">GET /aprendices/verificar-duplicado</span></article>
+          <span class="flow-connector"><i></i></span>
+          <article class="flow-step flow-decision"><span class="flow-number">03</span><span class="flow-icon">◇</span><h3>Elige cómo seguir</h3><p>La alerta muestra los datos de la persona existente.</p><span class="flow-code">existe: true</span></article>
+        </div>
+        <div class="decision-branches"><div class="branch branch-stop"><span class="branch-label">CANCELAR</span><span class="branch-arrow">↙</span><strong>No se guarda nada.</strong></div><div class="branch branch-go"><span class="branch-label">CONTINUAR DE TODAS FORMAS</span><span class="branch-arrow">↘</span><strong>POST /aprendices/?forzar=true</strong><small>La persona queda disponible en el listado institucional.</small></div></div>
+        <div class="flow-foot"><span class="lock-symbol">◇</span> DATO SEÑALADO · No bloquear no significa ocultar la posible coincidencia.</div>
+      </div>
+    </section>
+
+    <section class="scene" id="citaciones" data-title="Citaciones y recordatorios" aria-labelledby="mail-title">
+      <div class="scene-heading reveal"><div><p class="eyebrow"><span class="eyebrow-line"></span> CITACIONES Y AVISOS AUTOMÁTICOS</p><h2 id="mail-title">El correo no sale por sorpresa<span class="accent-dot">.</span></h2></div><p class="scene-intro">Una citación se revisa y se confirma antes de enviarse. Los avisos de seguimiento salen en el horario definido.</p></div>
+      <div class="mail-flows reveal">
+        <article class="mail-card">
+          <div class="mail-card-head"><span class="mail-index">A</span><div><span class="eyebrow">PBI009 · CITACIÓN</span><h3>La última palabra la tiene la persona.</h3></div><span class="mail-stamp">CONFIRMACIÓN EXPLÍCITA</span></div>
+          <div class="mini-flow"><div><i>01</i><b>Borrador</b><small>POST /citaciones/</small></div><span>→</span><div><i>02</i><b>Edición libre</b><small>PATCH /citaciones/{id}</small></div><span>→</span><div class="confirm-step"><i>03</i><b>Confirmar envío</b><small>Modal en la interfaz</small></div><span>→</span><div><i>04</i><b>Enviar correo</b><small>confirmar_envio=true</small></div></div>
+          <div class="mail-outcome"><span class="outcome-icon">✓</span><span>Estado REALIZADA · fecha y canal · auditoría EMAIL_ENVIADO</span><strong>NUNCA ENVÍA SIN CONFIRMAR</strong></div>
+        </article>
+        <article class="mail-card reminder-card">
+          <div class="mail-card-head"><span class="mail-index">B</span><div><span class="eyebrow">PBI011 · SCHEDULER</span><h3>Un aviso a tiempo ayuda a dar continuidad.</h3></div><span class="mail-stamp">AUTOMATIZADO</span></div>
+          <div class="schedule-row"><div class="clock-face"><b>07</b><small>BOGOTÁ</small></div><div class="schedule-copy"><strong>Todos los días · 07:00</strong><p>Busca programaciones PENDIENTES con fecha hasta dos días adelante y sin recordatorio enviado; escribe al profesional asignado.</p></div></div>
+          <div class="schedule-results"><span><i class="schedule-dot sent"></i>Correo enviado → marca `email_recordatorio_enviado = TRUE`</span><span><i class="schedule-dot overdue"></i>Fecha pasada → estado `VENCIDA`</span><span><i class="schedule-dot soon"></i>Interfaz → badge “Vencido” o “Próximo”</span></div>
+        </article>
+      </div>
+      <div class="note-row reveal"><span class="note-label">CONTROL DE ENVÍO</span><span>La API es quien envía el correo; la interfaz muestra confirmación y estado.</span></div>
+    </section>
+
+    <section class="scene" id="permisos" data-title="Permisos RBAC" aria-labelledby="rbac-title">
+      <div class="scene-heading reveal"><div><p class="eyebrow"><span class="eyebrow-line"></span> PERMISOS · QUIÉN PUEDE HACER QUÉ</p><h2 id="rbac-title">Cada rol, su alcance<span class="accent-dot">.</span></h2></div><p class="scene-intro">El administrador gestiona el sistema, el coordinador consulta cifras generales y el profesional atiende sus propios casos.</p></div>
+      <div class="rbac-shell reveal">
+        <div class="rbac-top"><span>MATRIZ DE OPERACIONES</span><span><i class="rbac-yes">●</i> Permitido <i class="rbac-own">◐</i> Propios solamente <i class="rbac-no">—</i> No permitido</span><span class="diagram-id">POLÍTICA · 01</span></div>
+        <div class="rbac-table-wrap"><table class="rbac-table"><thead><tr><th scope="col">OPERACIÓN</th><th scope="col">ADMINISTRADOR</th><th scope="col">COORDINADOR</th><th scope="col">PROFESIONAL<br>PSICOSOCIAL</th></tr></thead><tbody>
+          <tr><th scope="row">Registrar / editar aprendices</th><td><b class="check">●</b><span class="sr-only">Permitido</span></td><td><b class="dash">—</b><span class="sr-only">No permitido</span></td><td><b class="own">◐</b><span class="sr-only">Propios solamente</span></td></tr>
+          <tr><th scope="row">Registrar atenciones</th><td><b class="check">●</b><span class="sr-only">Permitido</span></td><td><b class="dash">—</b><span class="sr-only">No permitido</span></td><td><b class="check">●</b><span class="sr-only">Permitido</span></td></tr>
+          <tr><th scope="row">Ver historial de atenciones y seguimientos</th><td><b class="check">●</b><span class="sr-only">Permitido</span></td><td><b class="dash">—</b><span class="sr-only">No permitido</span></td><td><b class="own">◐</b><span class="sr-only">Propios solamente</span></td></tr>
+          <tr><th scope="row">Registrar seguimientos / programar sesiones</th><td><b class="check">●</b><span class="sr-only">Permitido</span></td><td><b class="dash">—</b><span class="sr-only">No permitido</span></td><td><b class="check">●</b><span class="sr-only">Permitido</span></td></tr>
+          <tr><th scope="row">Crear / editar borradores de citación</th><td><b class="check">●</b><span class="sr-only">Permitido</span></td><td><b class="dash">—</b><span class="sr-only">No permitido</span></td><td><b class="check">●</b><span class="sr-only">Permitido</span></td></tr>
+          <tr><th scope="row">Enviar correo de citación</th><td><b class="check">●</b><span class="sr-only">Permitido</span></td><td><b class="dash">—</b><span class="sr-only">No permitido</span></td><td><b class="check">●</b><span class="sr-only">Permitido</span></td></tr>
+          <tr><th scope="row">Ver indicadores agregados</th><td><b class="check">●</b><span class="sr-only">Permitido</span></td><td><b class="check">●</b><span class="sr-only">Permitido</span></td><td><b class="dash">—</b><span class="sr-only">No permitido</span></td></tr>
+          <tr><th scope="row">Exportar indicadores .xlsx</th><td><b class="check">●</b><span class="sr-only">Permitido</span></td><td><b class="check">●</b><span class="sr-only">Permitido</span></td><td><b class="dash">—</b><span class="sr-only">No permitido</span></td></tr>
+          <tr><th scope="row">Editar datos de cualquier usuario o registro</th><td><b class="check">●</b><span class="sr-only">Permitido</span></td><td><b class="dash">—</b><span class="sr-only">No permitido</span></td><td><b class="dash">—</b><span class="sr-only">No permitido</span></td></tr>
+          <tr><th scope="row">Gestionar usuarios y roles</th><td><b class="check">●</b><span class="sr-only">Permitido</span></td><td><b class="dash">—</b><span class="sr-only">No permitido</span></td><td><b class="dash">—</b><span class="sr-only">No permitido</span></td></tr>
+          <tr><th scope="row">Consultar bitácora de auditoría</th><td><b class="check">●</b><span class="sr-only">Permitido</span></td><td><b class="dash">—</b><span class="sr-only">No permitido</span></td><td><b class="dash">—</b><span class="sr-only">No permitido</span></td></tr>
+        </tbody></table></div>
+        <div class="rbac-callout"><span class="callout-icon">!</span><p><b>Regla clave · HU-05</b> Solo ADMINISTRADOR puede editar registros ajenos. <b>Por confirmar:</b> la matriz limita las historias personales a Administración y Profesionales, pero algunas consultas de la API aparecen para “Todos”. Aclarar cómo se aplica el permiso por rol.</p><span class="callout-tag">REVISAR ACCESO</span></div>
+      </div>
+    </section>
+
+    <section class="scene" id="api" data-title="Referencia API" aria-labelledby="api-title">
+      <div class="scene-heading reveal"><div><p class="eyebrow"><span class="eyebrow-line"></span> GUÍA TÉCNICA · /api/v1</p><h2 id="api-title">Las acciones del sistema<span class="accent-dot">.</span></h2></div><p class="scene-intro">Para equipos técnicos: elige un tema para ver la dirección de cada acción y qué roles pueden usarla.</p></div>
+      <div class="api-layout reveal">
+        <nav class="api-tabs" role="tablist" aria-label="Dominios de API">
+          <button class="api-tab is-selected" role="tab" aria-selected="true" data-domain="auth">Auth <span>02</span></button>
+          <button class="api-tab" role="tab" aria-selected="false" data-domain="aprendices">Aprendices <span>05</span></button>
+          <button class="api-tab" role="tab" aria-selected="false" data-domain="atenciones">Atenciones <span>04</span></button>
+          <button class="api-tab" role="tab" aria-selected="false" data-domain="seguimientos">Seguimientos <span>05</span></button>
+          <button class="api-tab" role="tab" aria-selected="false" data-domain="citaciones">Citaciones <span>04</span></button>
+          <button class="api-tab" role="tab" aria-selected="false" data-domain="indicadores">Indicadores <span>02</span></button>
+          <button class="api-tab" role="tab" aria-selected="false" data-domain="admin">Usuarios + auditoría <span>04</span></button>
+        </nav>
+        <div class="api-content"><div class="api-content-head"><span id="api-domain-label">AUTH</span><span>26 RUTAS DOCUMENTADAS</span></div><div id="api-panel" role="tabpanel" aria-live="polite" aria-label="Endpoints de Auth"></div><noscript><p>Activa JavaScript para filtrar el catálogo de endpoints.</p></noscript></div>
+      </div>
+      <div class="api-foot"><span>BASE</span><code>/api/v1</code><span class="api-foot-divider"></span><span>Autenticación protegida</span><code>Authorization: Bearer &lt;JWT&gt;</code></div>
+    </section>
+
+    <section class="scene" id="pruebas" data-title="Pruebas de aceptación" aria-labelledby="tests-title">
+      <div class="scene-heading reveal"><div><p class="eyebrow"><span class="eyebrow-line"></span> VALIDACIÓN · PA-01 — PA-06</p><h2 id="tests-title">Lo que debe cumplirse<span class="accent-dot">.</span></h2></div><p class="scene-intro">Las pruebas de aceptación convierten las reglas del sistema en resultados verificables.</p></div>
+      <div class="tests-grid reveal">
+        <article class="test-card"><div class="test-head"><span>PA-01</span><i>01</i></div><h3>Registrar atención válida</h3><p>POST /atenciones/ con campos completos.</p><div class="test-expected"><span>ESPERADO</span><b>201 + código de caso generado</b></div></article>
+        <article class="test-card"><div class="test-head"><span>PA-02</span><i>02</i></div><h3>Consultar historial</h3><p>Buscar aprendiz y recuperar su historia completa.</p><div class="test-expected"><span>ESPERADO</span><b>GET /aprendices → /atenciones/{id}</b></div></article>
+        <article class="test-card"><div class="test-head"><span>PA-03</span><i>03</i></div><h3>Registrar seguimiento</h3><p>Crear sesión nueva y actualizar historia.</p><div class="test-expected"><span>ESPERADO</span><b>Sesión incremental + estado actualizado</b></div></article>
+        <article class="test-card"><div class="test-head"><span>PA-04</span><i>04</i></div><h3>Filtrar por profesional</h3><p>Consultar atenciones por id_profesional.</p><div class="test-expected"><span>ESPERADO</span><b>Solo registros propios</b></div></article>
+        <article class="test-card test-critical"><div class="test-head"><span>PA-05</span><i>05</i></div><h3>Denegar sin permiso</h3><p>Un usuario intenta una operación no autorizada.</p><div class="test-expected"><span>ESPERADO</span><b>403 + auditoría ACCESO_DENEGADO</b></div></article>
+        <article class="test-card"><div class="test-head"><span>PA-06</span><i>06</i></div><h3>Consolidar antecedentes</h3><p>Consultar una atención con su contexto completo.</p><div class="test-expected"><span>ESPERADO</span><b>Aprendiz + seguimientos + citaciones + agenda</b></div></article>
+      </div>
+      <div class="tests-footer"><span class="tiny-spark">✳</span> Una regla de negocio queda lista cuando se puede observar su resultado y auditar su excepción.</div>
+    </section>
+
+    <section class="scene closing-scene" id="seguridad" data-title="Seguridad y operación" aria-labelledby="security-title">
+      <div class="scene-heading reveal"><div><p class="eyebrow"><span class="eyebrow-line"></span> SEGURIDAD · OPERACIÓN · CUIDADO</p><h2 id="security-title">Confianza, por diseño<span class="accent-dot">.</span></h2></div><p class="scene-intro">La información que se mueve es sensible. Las fronteras de acceso y los rastros de operación importan tanto como la interfaz.</p></div>
+      <div class="security-grid reveal">
+        <article class="security-card"><span class="security-symbol">⌑</span><span class="security-number">01 / IDENTIDAD</span><h3>Token y rol</h3><p>JWT Bearer para peticiones; verificación de roles y propiedad del registro en las operaciones protegidas.</p><div class="security-chip">401 · no autenticado <i>→</i> 403 · no autorizado</div></article>
+        <article class="security-card"><span class="security-symbol">◈</span><span class="security-number">02 / TRAZABILIDAD</span><h3>Auditoría útil</h3><p>Bitácora consultable solo por administración; registra envíos de correo y accesos denegados según lo indicado.</p><div class="security-chip">EMAIL_ENVIADO · ACCESO_DENEGADO</div></article>
+        <article class="security-card"><span class="security-symbol">✉</span><span class="security-number">03 / ENVÍO EXPLÍCITO</span><h3>Sin sorpresas</h3><p>Una citación no sale por crear un borrador. La API requiere confirmación explícita antes de enviar correo real.</p><div class="security-chip">confirmar_envio = true</div></article>
+        <article class="security-card"><span class="security-symbol">⌁</span><span class="security-number">04 / CONFIGURACIÓN</span><h3>Secretos fuera del código</h3><p>DATABASE_URL, SECRET_KEY y credenciales SMTP son variables de entorno. Nunca deben incrustarse en el frontend ni en el repositorio.</p><div class="security-chip">.env local · no versionar</div></article>
+      </div>
+      <div class="closing-banner reveal"><div><span class="eyebrow">CONecta · C4</span><h3>De una atención a una historia con continuidad.</h3></div><a href="#inicio" class="button button-outline">Volver al inicio <span aria-hidden="true">↗</span></a></div>
+      <footer class="site-footer"><span>MODELO DOCUMENTAL · BASADO EN LA ESPECIFICACIÓN SUMINISTRADA</span><span>NO PROCESA DATOS REALES · NO ENVÍA CORREOS</span><span>CONecta / C4</span></footer>
+    </section>
+  </main>
+
+  <nav class="scene-controls" aria-label="Navegación de escenas"><button id="prev-scene" aria-label="Escena anterior">↑ <span>ANTERIOR</span></button><span class="control-divider"></span><button id="next-scene" aria-label="Siguiente escena"><span>SIGUIENTE</span> ↓</button></nav>
+  <div class="scroll-progress" aria-hidden="true"><span id="progress-fill"></span></div>
+</body>
+</html>

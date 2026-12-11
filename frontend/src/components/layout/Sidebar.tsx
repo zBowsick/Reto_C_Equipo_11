@@ -129,6 +129,19 @@ export default function Sidebar() {
           </button>
         </div>
       )}
+      <NavLink
+        to="/c4"
+        className={({ isActive }) =>
+          `mx-3 mb-4 flex items-center justify-center gap-2 rounded-lg border border-white/15 px-3 py-2.5 text-[11px] font-semibold transition ${
+            isActive
+              ? "bg-white/10 text-white"
+              : "text-white/75 hover:bg-white/5 hover:text-white"
+          }`
+        }
+      >
+        <span className="rounded bg-terracota px-1.5 py-0.5 text-[10px] font-bold text-white">C4</span>
+        Modelo de arquitectura
+      </NavLink>
     </aside>
   );
 }

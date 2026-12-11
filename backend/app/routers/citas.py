@@ -4,12 +4,13 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
+from sqlalchemy.orm import aliased, selectinload
 from sqlalchemy.sql.elements import ColumnElement
 
 from app.database import get_db
 from app.models import (
     DisponibilidadProfesional,
+    ApunteCita,
     Rol,
     RolNombre,
     SolicitudCita,
@@ -18,6 +19,9 @@ from app.models import (
 from app.schemas import (
     DisponibilidadCreate,
     DisponibilidadOut,
+    ApunteCitaCreate,
+    ApunteCitaOut,
+    HistorialPacienteOut,
     ProfesionalCitasOut,
     SolicitudCitaCreate,
     SolicitudCitaEstadoUpdate,
@@ -450,3 +454,108 @@ async def responder_solicitud(
     if aprendiz is None:
         raise HTTPException(status_code=500, detail="No se pudo cargar el aprendiz.")
     return _solicitud_out(solicitud, aprendiz, current_user)
+
+
+@router.get(
+    "/agenda/solicitudes/{id_solicitud}/historial",
+    response_model=HistorialPacienteOut,
+    summary="Consultar historial de citas y apuntes del paciente",
+)
+async def obtener_historial_paciente(
+    id_solicitud: int,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    current_user: Usuario = Depends(require_profesional),
+):
+    solicitud_result = await db.execute(
+        select(SolicitudCita).where(
+            SolicitudCita.id_solicitud == id_solicitud,
+            SolicitudCita.id_profesional == current_user.id_usuario,
+            SolicitudCita.estado == "CONFIRMADA",
+        )
+    )
+    solicitud_inicial = solicitud_result.scalar_one_or_none()
+    if not solicitud_inicial:
+        raise HTTPException(status_code=404, detail="Historial no encontrado.")
+
+    aprendiz = await db.get(Usuario, solicitud_inicial.id_aprendiz)
+    if not aprendiz:
+        raise HTTPException(status_code=404, detail="Paciente no encontrado.")
+
+    citas_result = await db.execute(
+        select(SolicitudCita)
+        .where(
+            SolicitudCita.id_aprendiz == solicitud_inicial.id_aprendiz,
+            SolicitudCita.id_profesional == current_user.id_usuario,
+            SolicitudCita.estado == "CONFIRMADA",
+        )
+        .options(selectinload(SolicitudCita.apuntes))
+        .order_by(SolicitudCita.fecha_hora_inicio.desc())
+    )
+    citas = citas_result.scalars().all()
+
+    await registrar_auditoria(
+        db=db,
+        id_usuario=current_user.id_usuario,
+        entidad="HISTORIAL_CITAS",
+        id_registro=str(solicitud_inicial.id_aprendiz),
+        accion="SELECT_HISTORIAL",
+        ip=request.client.host if request.client else None,
+    )
+    await db.commit()
+    return {
+        "nombre_aprendiz": f"{aprendiz.nombres} {aprendiz.apellidos}",
+        "tipo_documento": aprendiz.tipo_documento,
+        "numero_documento": aprendiz.numero_documento,
+        "citas": citas,
+    }
+
+
+@router.post(
+    "/agenda/solicitudes/{id_solicitud}/apuntes",
+    response_model=ApunteCitaOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Agregar un apunte a una cita confirmada",
+)
+async def agregar_apunte_cita(
+    id_solicitud: int,
+    body: ApunteCitaCreate,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    current_user: Usuario = Depends(require_profesional),
+):
+    solicitud_result = await db.execute(
+        select(SolicitudCita)
+        .where(
+            SolicitudCita.id_solicitud == id_solicitud,
+            SolicitudCita.id_profesional == current_user.id_usuario,
+            SolicitudCita.estado == "CONFIRMADA",
+        )
+        .with_for_update()
+    )
+    solicitud = solicitud_result.scalar_one_or_none()
+    if not solicitud:
+        raise HTTPException(status_code=404, detail="Cita confirmada no encontrada.")
+
+    apunte = ApunteCita(
+        id_solicitud=id_solicitud,
+        id_profesional=current_user.id_usuario,
+        contenido=body.contenido,
+    )
+    db.add(apunte)
+    await db.flush()
+    await registrar_auditoria(
+        db=db,
+        id_usuario=current_user.id_usuario,
+        entidad="APUNTE_CITA",
+        id_registro=str(apunte.id_apunte),
+        accion="INSERT",
+        datos_nuevos={
+            "id_solicitud": id_solicitud,
+            "id_profesional": current_user.id_usuario,
+        },
+        ip=request.client.host if request.client else None,
+    )
+    await db.commit()
+    await db.refresh(apunte)
+    return apunte

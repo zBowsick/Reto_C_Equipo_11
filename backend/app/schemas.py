@@ -276,6 +276,22 @@ class AprendizOut(BaseModel):
     fecha_registro: datetime
 
 
+class AprendizCuentaOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id_usuario: int
+    tipo_documento: str
+    numero_documento: str
+    nombres: str
+    apellidos: str
+    correo_institucional: str
+    telefono: Optional[str]
+    edad: Optional[int]
+    programa_formacion: Optional[str]
+    ficha: Optional[str]
+    sede: Optional[str]
+    activo: bool
+
+
 class DuplicadoCheckResponse(BaseModel):
     existe: bool
     aprendiz: Optional[AprendizOut] = None
@@ -482,6 +498,43 @@ class SolicitudCitaOut(BaseModel):
     estado: str
     fecha_solicitud: datetime
     fecha_respuesta: Optional[datetime] = None
+
+
+class ApunteCitaCreate(BaseModel):
+    contenido: str = Field(min_length=10, max_length=5000)
+
+    @field_validator("contenido")
+    @classmethod
+    def contenido_no_vacio(cls, value: str) -> str:
+        contenido = value.strip()
+        if not contenido:
+            raise ValueError("El apunte no puede estar vacío.")
+        return contenido
+
+
+class ApunteCitaOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id_apunte: int
+    id_solicitud: int
+    id_profesional: int
+    contenido: str
+    fecha_registro: datetime
+
+
+class CitaHistorialOut(BaseModel):
+    model_config = {"from_attributes": True}
+    id_solicitud: int
+    fecha_hora_inicio: datetime
+    fecha_hora_fin: datetime
+    motivo: str
+    apuntes: list[ApunteCitaOut]
+
+
+class HistorialPacienteOut(BaseModel):
+    nombre_aprendiz: str
+    tipo_documento: str
+    numero_documento: str
+    citas: list[CitaHistorialOut]
 
 
 # ── Métricas / Indicadores ────────────────────────────────────

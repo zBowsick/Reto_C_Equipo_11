@@ -442,6 +442,12 @@ class SolicitudCita(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
     fecha_respuesta: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    apuntes: Mapped[list["ApunteCita"]] = relationship(
+        "ApunteCita",
+        back_populates="solicitud",
+        order_by="ApunteCita.fecha_registro",
+        cascade="all, delete-orphan",
+    )
 
     __table_args__ = (
         CheckConstraint(
@@ -450,4 +456,24 @@ class SolicitudCita(Base):
         ),
         Index("idx_solicitud_cita_aprendiz", "id_aprendiz", "fecha_solicitud"),
         Index("idx_solicitud_cita_profesional", "id_profesional", "estado"),
+    )
+
+
+class ApunteCita(Base):
+    __tablename__ = "apunte_cita"
+
+    id_apunte: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    id_solicitud: Mapped[int] = mapped_column(
+        Integer, ForeignKey("solicitud_cita.id_solicitud", ondelete="CASCADE"), nullable=False
+    )
+    id_profesional: Mapped[int] = mapped_column(
+        Integer, ForeignKey("usuario.id_usuario"), nullable=False
+    )
+    contenido: Mapped[str] = mapped_column(Text, nullable=False)
+    fecha_registro: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    solicitud: Mapped["SolicitudCita"] = relationship(
+        "SolicitudCita", back_populates="apuntes"
     )
