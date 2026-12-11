@@ -1,39 +1,95 @@
-Especificación de Datos: Modelo Entidad-Relación (MER) y Modelo Relacional (MR)
+# Especificación Integral del Sistema — RETO C
+Proyecto: Sistema de Consolidado y Seguimiento de Atenciones Psicosociales y Vinculación de Mesa Sectorial
+Referencia: RETO C
+Enfoque: Spec-Driven Development (SDD) — Análisis, Diseño y Modelo de Datos[cite: 1, 2, 3]
 
-Proyecto: RETO C — Sistema de Consolidado y Seguimiento de Atenciones Psicosociales
+## 1. Propósito y Alcance del Sistema
 
-Enfoque: Spec-Driven Development (SDD)
+Reemplazar los registros manuales dispersos en hojas de cálculo por una plataforma centralizada, trazable y confidencial que cubre dos dominios funcionales[cite: 2]:
 
-1. Alcance y Decisiones de Especificación
+1. Atenciones Psicosociales (Bienestar al Aprendiz): HU-01 a HU-05 | RF-01 a RF-07 | PA-01 a PA-06 (cubre modelo de datos, reglas de negocio y trazabilidad)[cite: 1, 2].
+2. Gestión de Organizaciones, Prospectos y Vinculación (Mesa Sectorial): PBI007 a PBI012 | RF-08 a RF-13 (cubre reglas de negocio y requisitos funcionales)[cite: 2, 3].
 
-Esta especificación modela de forma integral el Sistema de Consolidado y Seguimiento de Atenciones Psicosociales, unificando las Historias de Usuario (HU-01 a HU-05), el Product Backlog (PB1007 a PBI012) y las Pruebas de Aceptación (PA-01 a PA-06):
+## 2. Roles del Sistema y Control de Confidencialidad
 
-Base Institucional de Aprendices y Prevención de Duplicados (HU-01, HU-02, PB1007): Se registran tipo y número de documento con restricción única compuesta (tipo_documento, numero_documento) para alertar duplicados, nombre completo, edad, correo, teléfono, medio_comunicacion_preferido (exigiendo al menos un medio de contacto), programa de formación, ficha, sede, coordinación y contacto de emergencia.
+| Rol / Actor | Código en BD | Responsabilidades Principales | Restricciones de Confidencialidad y Permisos |
+| :--- | :--- | :--- | :--- |
+| Profesional Psicosocial (Psicólogo) | PROFESIONAL_PSICOSOCIAL | Registrar atenciones (HU-01), buscar aprendices y consultar historial consolidado (HU-02), registrar seguimientos cronológicos (HU-03). | Usuario autenticado con acceso restringido a aprendices y casos del área de Bienestar al Aprendiz (RF-02). |
+| Coordinador (Bienestar) | COORDINADOR | Consultar indicadores agregados por profesional, coordinación/sede y período (HU-04). | Accede únicamente a estadísticas agregadas; sin acceso a notas clínicas individuales (RF-07). |
+| Administrador (Bienestar) | ADMINISTRADOR | Gestionar perfiles, roles diferenciados, permisos y consultar bitácora de auditoría (HU-05). | No puede visualizar casos psicosociales salvo que cuente con una credencial válida, explícita y auditada (RF-02, PA-05). |
+| Aprendiz | — (Entidad APRENDIZ) | Sujeto de atención y seguimiento dentro de Bienestar al Aprendiz. | Información protegida por confidencialidad unirrol y trazabilidad institucional. |
+| Facilitador de Mesa Sectorial | — (Módulo Mesa Sectorial) | Registrar prospectos (PBI007), preparar/confirmar comunicaciones (PBI009), registrar gestiones (PBI010) y programar seguimientos (PBI011). | Opera exclusivamente en el módulo de vinculación de Mesa Sectorial. |
+| Metodólogo | — (Módulo Mesa Sectorial) | Categorizar organizaciones por tipo, ámbito, pertinencia y Mesa Sectorial (PBI008). | Opera exclusivamente en categorización y priorización de prospectos. |
+| Coordinador de Mesa Sectorial | — (Módulo Mesa Sectorial) | Consultar indicadores de vinculación filtrados y exportar listados en formato CSV (PBI012). | Accede a indicadores y reportes tabulares de Mesa Sectorial.[cite: 1, 2]
 
-Trazabilidad de Coordinación y Categorización de Casos (HU-01, HU-04, PB1008): La coordinación académica se asocia al APRENDIZ y se congela en cada ATENCION_INICIAL para conservar reportes históricos exactos. Cada atención clasifica motivo_consulta (texto libre), ambito (ACADEMICO o PERSONAL) y nivel_prioridad (BAJA, MEDIA, ALTA, CRITICA).
+## 3. Reglas de Negocio y Requisitos Funcionales Consolidados
 
-Preparación de Citaciones y Comunicaciones (PB1009): La entidad CITACION_COMUNICACION almacena borradores editables generados con el nombre del aprendiz y la coordinación. Ninguna comunicación se envía automáticamente; al marcarse como REALIZADA, registra obligatoriamente fecha y canal.
+### 3.1 Identificación, Control de Acceso y Auditoría (HU-01, HU-02, HU-05)
 
-Seguimientos Cronológicos, Estados y Agenda Próxima (HU-03, PBI010, PBI011, PBI012): Los casos manejan estados IDENTIFICADA, CONTACTADA, EN_SEGUIMIENTO, PENDIENTE_SEGUIMIENTO (por ejemplo, cuando un aprendiz citado no asiste), CERRADA y REMITIDO. Cada SEGUIMIENTO registra tipo_intervencion, orden cronológico y autoría independiente del profesional. PROGRAMACION_SEGUIMIENTO gestiona las próximas sesiones, identifica visualmente las vencidas y guarda fecha y resultado al cierre.
+* RN-01 / RF-01 — Registro y consulta de datos del aprendiz (HU-01, HU-02):
+  * Se registran y consultan los datos básicos y de caracterización del aprendiz: tipo de documento, número de documento, nombre completo, edad, correo, teléfono, programa de formación, número de ficha, sede y datos obligatorios de contacto de emergencia (nombre, parentesco y teléfono).
+  * La búsqueda debe habilitarse tanto por numero_documento como por nombre_completo.
+* RN-02 / RF-02 — Control de acceso unirrol y pertenencia al área (HU-05, PA-05):
+  * Cada usuario del sistema posee un único rol (ADMINISTRADOR, COORDINADOR, PROFESIONAL_PSICOSOCIAL).
+  * Únicamente los profesionales encargados de bienestar pertenecientes al área pueden consultar o gestionar casos psicosociales. Los perfiles administrativos sin asignación al área tienen denegado el acceso al contenido clínico salvo credencial válida y explícita.
+  * Todo intento de acceso sin permisos o sin credencial válida se deniega inmediatamente (PA-05).
+* RN-03 / RF-03 — Registro de auditoría con instantáneas (HU-05, PA-05):
+  * Toda operación crítica (inicios de sesión, creación/consulta de registros, cambios de perfiles/permisos, exportaciones e intentos de acceso denegados) se registra en REGISTRO_AUDITORIA.
+  * Almacena usuario, rol, acción, entidad/recurso afectado, identificador del registro, fecha/hora y el estado datos_antes y datos_despues en formato JSONB[cite: 1, 2, 3].
 
-Control de Acceso Unirrol y Auditoría con Instantáneas (HU-05, PA-05): Cada usuario posee un único rol (ADMINISTRADOR, COORDINADOR, PROFESIONAL_PSICOSOCIAL). Toda acción relevante o acceso denegado registra usuario, acción, entidad afectada y las instantáneas datos_antes y datos_despues en formato JSON.
+### 3.2 Atenciones Psicosociales, Seguimientos y Estadísticas (HU-01 a HU-04)
 
-2. Modelo Entidad-Relación (MER)
+* RN-04 / RF-04 — Registro de atención psicosocial y trazabilidad de coordinación (HU-01, PA-01):
+  * Historia: Como profesional psicosocial, quiero registrar una atención para conservar la información institucional.
+  * Asocia aprendiz, fecha de atención, motivo de consulta en texto libre, observaciones y profesional responsable, validando todos los campos obligatorios antes de persistir.
+  * Trazabilidad histórica: La coordinación académica se vincula al APRENDIZ (coordinación actual) y se replica en cada ATENCION_INICIAL para conservar la foto histórica del momento de la atención, evitando distorsiones en reportes si el aprendiz cambia de ficha o coordinación.
+* RN-05 / RF-05 — Registro cronológico de seguimiento (HU-03, PA-03):
+  * Historia: Como profesional psicosocial, quiero documentar sesiones posteriores para mantener la continuidad del proceso.
+  * Cada sesión posterior se vincula a una atención inicial existente, conserva estrictamente su orden cronológico (numero_sesion incremental + fecha_seguimiento) y mantiene la autoría del profesional que registra cada sesión (pudiendo ser el mismo profesional u otro distinto).
+  * Maneja y actualiza los estados del caso: ABIERTO, EN_SEGUIMIENTO, CERRADO, REMITIDO.
+* RN-06 / RF-06 — Consulta de antecedentes consolidados (HU-02, PA-02, PA-06):
+  * Historia: Como profesional, quiero consultar antecedentes para conocer intervenciones anteriores.
+  * Al consultar un aprendiz por documento o nombre, despliega una vista consolidada que integra perfil del aprendiz, atenciones previas y seguimientos cronológicos, junto con remisiones, alertas y estado actual.
+* RN-07 / RF-07 — Indicadores y estadísticas psicosociales (HU-04, PA-04):
+  * Historia: Como coordinador, quiero visualizar indicadores para medir gestión y cobertura.
+  * Presenta indicadores agregados (sin exponer detalles clínicos confidenciales) filtrables por profesional responsable, coordinación/sede y rango de período[cite: 1, 2, 3].
 
+### 3.3 Gestión de Organizaciones, Prospectos y Vinculación — Mesa Sectorial (PBI007 a PBI012)
+
+* RN-08 / RF-08 — Registro de organizaciones con alerta de duplicados (PBI007):
+  * Historia: Como facilitador de Mesa Sectorial, quiero registrar organizaciones potenciales y sus contactos para construir una base de prospectos.
+  * Registra nombre, tipo de entidad, país, contacto y medio de comunicación (obligatorios: nombre y al menos un medio de contacto).
+  * Si existe coincidencia por nombre y país, muestra advertencia de posible duplicado sin bloquear el guardado y lista la organización en el catálogo de prospectos.
+* RN-09 / RF-09 — Categorización y filtrado de organizaciones (PBI008):
+  * Historia: Como metodólogo, quiero categorizar organizaciones por ámbito y pertinencia para priorizar acercamientos relevantes.
+  * Asigna tipo de entidad, ámbito (nacional o internacional), Mesa Sectorial y valoración de pertinencia, permitiendo filtrar el listado por categoría y Mesa Sectorial.
+* RN-10 / RF-10 — Preparación y envío confirmado de comunicaciones (PBI009):
+  * Historia: Como facilitador, quiero preparar comunicaciones de acercamiento para agilizar el primer contacto.
+  * Genera un borrador editable con el nombre de la organización y la Mesa Sectorial. No se enviará ninguna comunicación sin confirmación explícita del usuario. Al marcarse como realizado, registra fecha y canal utilizado.
+* RN-11 / RF-11 — Registro de gestiones y filtro de pendientes de respuesta (PBI010):
+  * Historia: Como facilitador, quiero registrar respuestas y gestiones de seguimiento para conocer el avance de cada vinculación.
+  * Registra fecha, tipo, observación y responsable; gestiona transiciones entre identificada, contactada, con respuesta y vinculada conservando todo el historial, e incluye filtro de organizaciones contactadas sin respuesta (pendientes de respuesta).
+* RN-12 / RF-12 — Programación y cierre de próximos seguimientos (PBI011):
+  * Historia: Como facilitador, quiero programar próximos contactos para evitar que los prospectos queden sin seguimiento.
+  * Asigna fecha de seguimiento y responsable, destaca visualmente las tareas vencidas y conserva fecha de ejecución y resultado al marcar el seguimiento como realizado.
+* RN-13 / RF-13 — Indicadores de vinculación y exportación CSV (PBI012):
+  * Historia: Como coordinador de Mesa Sectorial, quiero consultar indicadores de vinculación para evaluar el avance de la gestión.
+  * Muestra totales de organizaciones identificadas, contactadas, con respuesta, sin respuesta y vinculadas filtrables por Mesa Sectorial y período, garantizando exactitud con los registros filtrados y descarga en formato CSV[cite: 2, 3].
+
+## 4. Diseño de Base de Datos — Dominio Atenciones Psicosociales
+
+### 4.1 Modelo Entidad-Relación (MER)
+
+```mermaid
 erDiagram
     ROL ||--o{ USUARIO : "asigna (1:N)"
     USUARIO ||--o{ REGISTRO_AUDITORIA : "genera (1:N)"
     COORDINACION ||--o{ APRENDIZ : "agrupa (1:N)"
     COORDINACION ||--o{ ATENCION_INICIAL : "registra_en (1:N)"
     APRENDIZ ||--o{ ATENCION_INICIAL : "recibe (1:N)"
-    APRENDIZ ||--o{ CITACION_COMUNICACION : "destinatario (1:N)"
-    ATENCION_INICIAL ||--o{ CITACION_COMUNICACION : "origina (0..1:N)"
-    USUARIO ||--o{ CITACION_COMUNICACION : "prepara (1:N)"
     USUARIO ||--o{ ATENCION_INICIAL : "atiende_inicialmente (1:N)"
     ATENCION_INICIAL ||--o{ SEGUIMIENTO : "tiene (1:N)"
     USUARIO ||--o{ SEGUIMIENTO : "documenta (1:N)"
-    ATENCION_INICIAL ||--o{ PROGRAMACION_SEGUIMIENTO : "agenda (1:N)"
-    USUARIO ||--o{ PROGRAMACION_SEGUIMIENTO : "responsable_cita (1:N)"
 
     ROL {
         int id_rol PK
@@ -71,7 +127,6 @@ erDiagram
         smallint edad
         varchar correo
         varchar telefono
-        varchar medio_comunicacion_preferido
         varchar programa_formacion
         varchar numero_ficha
         varchar sede
@@ -88,8 +143,6 @@ erDiagram
         int id_coordinacion FK
         timestamp fecha_atencion
         text motivo_consulta
-        varchar ambito
-        varchar nivel_prioridad
         text observaciones
         varchar estado_caso
         timestamp fecha_creacion
@@ -101,34 +154,9 @@ erDiagram
         int id_atencion FK
         int id_profesional FK
         int numero_sesion
-        varchar tipo_intervencion
         timestamp fecha_seguimiento
         text observaciones
         varchar estado_resultante
-        timestamp fecha_creacion
-    }
-
-    PROGRAMACION_SEGUIMIENTO {
-        int id_programacion PK
-        int id_atencion FK
-        int id_profesional FK
-        timestamp fecha_programada
-        varchar estado_cita
-        timestamp fecha_cierre
-        text resultado_sesion
-        timestamp fecha_creacion
-    }
-
-    CITACION_COMUNICACION {
-        int id_citacion PK
-        int id_aprendiz FK
-        int id_atencion FK
-        int id_profesional FK
-        varchar asunto
-        text cuerpo_borrador
-        varchar estado_envio
-        varchar canal_contacto
-        timestamp fecha_envio_realizado
         timestamp fecha_creacion
     }
 
@@ -142,43 +170,21 @@ erDiagram
         jsonb datos_despues
         timestamp fecha_hora
     }
+```[cite: 1]
 
+### 4.2 Modelo Relacional (3FN)
 
+* ROL ( id_rol [PK], codigo [UQ], nombre, descripcion )
+* COORDINACION ( id_coordinacion [PK], nombre [UQ], sede, activa )
+* USUARIO ( id_usuario [PK], id_rol [FK → ROL], tipo_documento, numero_documento [UQ], nombre_completo, correo [UQ], telefono, password_hash, activo, fecha_creacion )
+* APRENDIZ ( id_aprendiz [PK], id_coordinacion [FK → COORDINACION], tipo_documento, numero_documento, nombre_completo, edad, correo, telefono, programa_formacion, numero_ficha, sede, contacto_emergencia_nombre, contacto_emergencia_parentesco, contacto_emergencia_telefono, fecha_registro ) — Restricción única compuesta: UQ(tipo_documento, numero_documento)
+* ATENCION_INICIAL ( id_atencion [PK], id_aprendiz [FK → APRENDIZ], id_profesional [FK → USUARIO], id_coordinacion [FK → COORDINACION], fecha_atencion, motivo_consulta, observaciones, estado_caso, fecha_creacion, fecha_actualizacion )
+* SEGUIMIENTO ( id_seguimiento [PK], id_atencion [FK → ATENCION_INICIAL], id_profesional [FK → USUARIO], numero_sesion, fecha_seguimiento, observaciones, estado_resultante, fecha_creacion ) — Restricción única compuesta: UQ(id_atencion, numero_sesion)
+* REGISTRO_AUDITORIA ( id_auditoria [PK], id_usuario [FK → USUARIO], accion, entidad_afectada, id_registro_afectado, datos_antes, datos_despues, fecha_hora )[cite: 1]
 
-3. Modelo Relacional (3FN)
+### 4.3 Script DDL Base (PostgreSQL)
 
-ROL ( id_rol [PK], codigo [UQ], nombre, descripcion )
-
-COORDINACION ( id_coordinacion [PK], nombre [UQ], sede, activa )
-
-USUARIO ( id_usuario [PK], id_rol [FK → ROL], tipo_documento, numero_documento [UQ], nombre_completo, correo [UQ], telefono, password_hash, activo, fecha_creacion )
-
-APRENDIZ ( id_aprendiz [PK], id_coordinacion [FK → COORDINACION], tipo_documento, numero_documento, nombre_completo, edad, correo, telefono, medio_comunicacion_preferido, programa_formacion, numero_ficha, sede, contacto_emergencia_nombre, contacto_emergencia_parentesco, contacto_emergencia_telefono, fecha_registro ) — Restricción única compuesta: UQ(tipo_documento, numero_documento)
-
-ATENCION_INICIAL ( id_atencion [PK], id_aprendiz [FK → APRENDIZ], id_profesional [FK → USUARIO], id_coordinacion [FK → COORDINACION], fecha_atencion, motivo_consulta, ambito, nivel_prioridad, observaciones, estado_caso, fecha_creacion, fecha_actualizacion )
-
-SEGUIMIENTO ( id_seguimiento [PK], id_atencion 
-
-$$FK → ATENCION_INICIAL$$
-
-, id_profesional [FK → USUARIO], numero_sesion, tipo_intervencion, fecha_seguimiento, observaciones, estado_resultante, fecha_creacion ) — Restricción única compuesta: UQ(id_atencion, numero_sesion)
-
-PROGRAMACION_SEGUIMIENTO ( id_programacion [PK], id_atencion 
-
-$$FK → ATENCION_INICIAL$$
-
-, id_profesional [FK → USUARIO], fecha_programada, estado_cita, fecha_cierre, resultado_sesion, fecha_creacion )
-
-CITACION_COMUNICACION ( id_citacion [PK], id_aprendiz [FK → APRENDIZ], id_atencion 
-
-$$FK → ATENCION_INICIAL NULL$$
-
-, id_profesional [FK → USUARIO], asunto, cuerpo_borrador, estado_envio, canal_contacto, fecha_envio_realizado, fecha_creacion )
-
-REGISTRO_AUDITORIA ( id_auditoria [PK], id_usuario [FK → USUARIO], accion, entidad_afectada, id_registro_afectado, datos_antes, datos_despues, fecha_hora )
-
-4. Script DDL Base (PostgreSQL)
-
+```sql
 CREATE TABLE rol (
     id_rol SERIAL PRIMARY KEY,
     codigo VARCHAR(30) NOT NULL UNIQUE CHECK (codigo IN ('ADMINISTRADOR', 'COORDINADOR', 'PROFESIONAL_PSICOSOCIAL')),
@@ -213,10 +219,8 @@ CREATE TABLE aprendiz (
     numero_documento VARCHAR(25) NOT NULL,
     nombre_completo VARCHAR(150) NOT NULL,
     edad SMALLINT NOT NULL CHECK (edad BETWEEN 14 AND 100),
-    correo VARCHAR(150) NULL,
-    telefono VARCHAR(25) NULL,
-    medio_comunicacion_preferido VARCHAR(25) NOT NULL
-        CHECK (medio_comunicacion_preferido IN ('CORREO', 'TELEFONO', 'WHATSAPP', 'PRESENCIAL')),
+    correo VARCHAR(150) NOT NULL,
+    telefono VARCHAR(25) NOT NULL,
     programa_formacion VARCHAR(150) NOT NULL,
     numero_ficha VARCHAR(30) NOT NULL,
     sede VARCHAR(100) NOT NULL,
@@ -224,8 +228,7 @@ CREATE TABLE aprendiz (
     contacto_emergencia_parentesco VARCHAR(60) NOT NULL,
     contacto_emergencia_telefono VARCHAR(25) NOT NULL,
     fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT uq_aprendiz_documento UNIQUE (tipo_documento, numero_documento),
-    CONSTRAINT chk_aprendiz_medio_contacto CHECK (correo IS NOT NULL OR telefono IS NOT NULL)
+    CONSTRAINT uq_aprendiz_documento UNIQUE (tipo_documento, numero_documento)
 );
 
 CREATE INDEX idx_aprendiz_nombre ON aprendiz (nombre_completo);
@@ -238,19 +241,9 @@ CREATE TABLE atencion_inicial (
     id_coordinacion INT NOT NULL REFERENCES coordinacion(id_coordinacion),
     fecha_atencion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     motivo_consulta TEXT NOT NULL,
-    ambito VARCHAR(20) NOT NULL CHECK (ambito IN ('ACADEMICO', 'PERSONAL')),
-    nivel_prioridad VARCHAR(20) NOT NULL DEFAULT 'MEDIA'
-        CHECK (nivel_prioridad IN ('BAJA', 'MEDIA', 'ALTA', 'CRITICA')),
     observaciones TEXT NOT NULL,
-    estado_caso VARCHAR(25) NOT NULL DEFAULT 'IDENTIFICADA'
-        CHECK (estado_caso IN (
-            'IDENTIFICADA',
-            'CONTACTADA',
-            'EN_SEGUIMIENTO',
-            'PENDIENTE_SEGUIMIENTO',
-            'CERRADA',
-            'REMITIDO'
-        )),
+    estado_caso VARCHAR(20) NOT NULL DEFAULT 'ABIERTO'
+        CHECK (estado_caso IN ('ABIERTO', 'EN_SEGUIMIENTO', 'CERRADO', 'REMITIDO')),
     fecha_creacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     fecha_actualizacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -258,70 +251,18 @@ CREATE TABLE atencion_inicial (
 CREATE INDEX idx_atencion_profesional ON atencion_inicial (id_profesional);
 CREATE INDEX idx_atencion_coordinacion ON atencion_inicial (id_coordinacion);
 CREATE INDEX idx_atencion_fecha ON atencion_inicial (fecha_atencion);
-CREATE INDEX idx_atencion_estado ON atencion_inicial (estado_caso);
-CREATE INDEX idx_atencion_prioridad ON atencion_inicial (nivel_prioridad);
 
 CREATE TABLE seguimiento (
     id_seguimiento SERIAL PRIMARY KEY,
     id_atencion INT NOT NULL REFERENCES atencion_inicial(id_atencion),
     id_profesional INT NOT NULL REFERENCES usuario(id_usuario),
     numero_sesion INT NOT NULL CHECK (numero_sesion >= 1),
-    tipo_intervencion VARCHAR(40) NOT NULL
-        CHECK (tipo_intervencion IN (
-            'SESION_INDIVIDUAL',
-            'CONTACTO_TELEFONICO',
-            'ORIENTACION',
-            'INASISTENCIA',
-            'REMISION'
-        )),
     fecha_seguimiento TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     observaciones TEXT NOT NULL,
-    estado_resultante VARCHAR(25) NOT NULL
-        CHECK (estado_resultante IN (
-            'IDENTIFICADA',
-            'CONTACTADA',
-            'EN_SEGUIMIENTO',
-            'PENDIENTE_SEGUIMIENTO',
-            'CERRADA',
-            'REMITIDO'
-        )),
+    estado_resultante VARCHAR(20) NOT NULL
+        CHECK (estado_resultante IN ('ABIERTO', 'EN_SEGUIMIENTO', 'CERRADO', 'REMITIDO')),
     fecha_creacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_seguimiento_orden UNIQUE (id_atencion, numero_sesion)
-);
-
-CREATE TABLE programacion_seguimiento (
-    id_programacion SERIAL PRIMARY KEY,
-    id_atencion INT NOT NULL REFERENCES atencion_inicial(id_atencion),
-    id_profesional INT NOT NULL REFERENCES usuario(id_usuario),
-    fecha_programada TIMESTAMP NOT NULL,
-    estado_cita VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE'
-        CHECK (estado_cita IN ('PENDIENTE', 'REALIZADA', 'VENCIDA', 'CANCELADA')),
-    fecha_cierre TIMESTAMP NULL,
-    resultado_sesion TEXT NULL,
-    fecha_creacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT chk_cierre_programacion CHECK (
-        estado_cita <> 'REALIZADA' OR (fecha_cierre IS NOT NULL AND resultado_sesion IS NOT NULL)
-    )
-);
-
-CREATE INDEX idx_prog_fecha_estado ON programacion_seguimiento (fecha_programada, estado_cita);
-
-CREATE TABLE citacion_comunicacion (
-    id_citacion SERIAL PRIMARY KEY,
-    id_aprendiz INT NOT NULL REFERENCES aprendiz(id_aprendiz),
-    id_atencion INT NULL REFERENCES atencion_inicial(id_atencion),
-    id_profesional INT NOT NULL REFERENCES usuario(id_usuario),
-    asunto VARCHAR(180) NOT NULL,
-    cuerpo_borrador TEXT NOT NULL,
-    estado_envio VARCHAR(20) NOT NULL DEFAULT 'BORRADOR'
-        CHECK (estado_envio IN ('BORRADOR', 'REALIZADA', 'CANCELADA')),
-    canal_contacto VARCHAR(30) NULL
-        CHECK (canal_contacto IN ('CORREO', 'TELEFONO', 'WHATSAPP', 'PRESENCIAL')),
-    fecha_envio_realizado TIMESTAMP NULL,
-    fecha_creacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT chk_citacion_realizada CHECK (
-        estado_envio <> 'REALIZADA' OR (canal_contacto IS NOT NULL AND fecha_envio_realizado IS NOT NULL)
-    )
 );
 
 CREATE TABLE registro_auditoria (
@@ -337,95 +278,22 @@ CREATE TABLE registro_auditoria (
 
 CREATE INDEX idx_auditoria_fecha ON registro_auditoria (fecha_hora);
 CREATE INDEX idx_auditoria_usuario ON registro_auditoria (id_usuario);
+```[cite: 1]
 
+## 5. Matriz de Trazabilidad y Criterios de Aceptación
 
-
-5. Criterios de Aceptación y Trazabilidad (HU, PBI y PA)
-
-Referencia
-
-Historia / PBI
-
-Escenario
-
-Validación en Base de Datos
-
-PA-01
-
-HU-01
-
-Registrar atención válida
-
-Crea el registro en atencion_inicial con aprendiz, profesional, coordinación, fecha, motivo y observaciones.
-
-PB1007
-
-PB1007
-
-Registrar aprendices y contacto
-
-Valida UQ(tipo_documento, numero_documento) para alertar duplicados y exige al menos un medio de contacto en aprendiz.
-
-PB1008
-
-PB1008
-
-Categorizar por motivo y prioridad
-
-Persiste motivo_consulta, ambito (ACADEMICO/PERSONAL), nivel_prioridad e id_coordinacion para filtrado.
-
-PB1009
-
-PB1009
-
-Preparar citaciones
-
-Guarda cuerpo_borrador editable en citacion_comunicacion con estado BORRADOR y exige canal_contacto + fecha_envio_realizado al marcarse REALIZADA.
-
-PA-02
-
-HU-02
-
-Buscar aprendiz existente
-
-Consulta por numero_documento o nombre_completo en aprendiz y recupera sus atenciones previas.
-
-PA-03
-
-HU-03, PBI010
-
-Registrar seguimiento y gestiones
-
-Inserta fila en seguimiento con tipo_intervencion, numero_sesion incremental y autoría del profesional; actualiza estado_caso (incluyendo PENDIENTE_SEGUIMIENTO por inasistencia).
-
-PBI011
-
-PBI011
-
-Programar próximos seguimientos
-
-Registra citas en programacion_seguimiento, identifica vencidas (fecha_programada < NOW()) y exige fecha_cierre y resultado_sesion al cerrarse.
-
-PA-04
-
-HU-04, PBI012
-
-Consultar indicadores y exportar
-
-Agrega conteos por estado (IDENTIFICADA, CONTACTADA, EN_SEGUIMIENTO, PENDIENTE_SEGUIMIENTO, CERRADA), profesional, coordinación y periodo.
-
-PA-05
-
-HU-05
-
-Usuario sin permisos intenta acceder
-
-Verifica usuario.id_rol y guarda evento ACCESO_DENEGADO en registro_auditoria.
-
-PA-06
-
-HU-02, HU-03
-
-Consultar antecedentes completos
-
-Consolida perfil de aprendiz + atencion_inicial + seguimiento + citacion_comunicacion + programacion_seguimiento ordenados cronológicamente.
+| Regla | Historia / PBI | Req. Funcional | Prueba Aceptación | Criterio de Verificación y Validación en Base de Datos |
+| :--- | :--- | :--- | :--- | :--- |
+| RN-01 | HU-01, HU-02 | RF-01 | PA-02 | Consulta por numero_documento o nombre_completo en aprendiz recuperando datos básicos completos y atenciones previas. |
+| RN-02 | HU-05 | RF-02 | PA-05 | Verifica usuario.id_rol y pertenencia al área; deniega acceso inmediato a perfiles sin permisos o sin credencial válida. |
+| RN-03 | HU-05 | RF-03 | PA-05 | Guarda evento (incluyendo ACCESO_DENEGADO) en registro_auditoria con usuario, rol, fecha/hora, recurso y instantáneas JSON. |
+| RN-04 | HU-01 | RF-04 | PA-01 | Inserta aprendiz (si no existe) y crea registro en atencion_inicial con estado_caso = 'ABIERTO', profesional, coordinación, fecha, motivo y observaciones. |
+| RN-05 | HU-03 | RF-05 | PA-03 | Inserta fila en seguimiento con numero_sesion incremental y autoría del profesional actual; actualiza estado_caso en atencion_inicial. |
+| RN-06 | HU-02, HU-03 | RF-06 | PA-02, PA-06 | Consolida perfil de aprendiz + atencion_inicial + seguimiento ordenados cronológicamente, junto con remisiones, alertas y estado actual. |
+| RN-07 | HU-04 | RF-07 | PA-04 | Agrupa atencion_inicial por id_profesional, id_coordinacion y rango de fecha_atencion generando indicadores agregados exactos. |
+| RN-08 | PBI007 | RF-08 | — | Exige nombre y al menos un medio de contacto; advierte posible duplicado por nombre y país sin bloquear el guardado. |
+| RN-09 | PBI008 | RF-09 | — | Guarda tipo de entidad, ámbito, valoración de pertinencia y Mesa Sectorial; filtra correctamente en el listado. |
+| RN-10 | PBI009 | RF-10 | — | Genera borrador editable; ejecuta envío solo con confirmación explícita del usuario; registra fecha y canal al marcar contacto realizado. |
+| RN-11 | PBI010 | RF-11 | — | Conserva historial de gestiones; gestiona transición de estados (identificada → contactada → con respuesta → vinculada) y filtra pendientes de respuesta. |
+| RN-12 | PBI011 | RF-12 | — | Destaca visualmente tareas vencidas; al cerrar seguimiento registra fecha de ejecución y resultado obtenido. |
+| RN-13 | PBI012 | RF-13 | — | Muestra totales exactos consistentes con filtros por Mesa Sectorial y período, permitiendo descarga en formato CSV.[cite: 1, 2, 3]
