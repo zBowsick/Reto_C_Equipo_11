@@ -251,16 +251,16 @@ programacion_contactos(id_programacion PK, id_organizacion FK, id_responsable FK
 
 4. Script DDL Completo en PostgreSQL
 
--- ============================================================================
--- PROYECTO RETO C: Sistema de Atenciones Psicosociales y Mesas Sectoriales
--- Motor: PostgreSQL 15+
--- ============================================================================
+
+PROYECTO RETO C: Sistema de Atenciones Psicosociales y Mesas Sectoriales
+Motor: PostgreSQL 15+
+
 
 BEGIN;
 
--- ----------------------------------------------------------------------------
--- 1. CAPA TRANSVERSAL: ROLES, COORDINACIONES, USUARIOS Y AUDITORÍA (HU-05)
--- ----------------------------------------------------------------------------
+
+1. CAPA TRANSVERSAL: ROLES, COORDINACIONES, USUARIOS Y AUDITORÍA (HU-05)
+
 
 CREATE TABLE roles (
     id_rol SERIAL PRIMARY KEY,
@@ -304,9 +304,8 @@ CREATE TABLE auditoria_accesos (
 
 CREATE INDEX idx_auditoria_usuario_fecha ON auditoria_accesos(id_usuario, fecha_hora DESC);
 
--- ----------------------------------------------------------------------------
--- 2. MÓDULO A: ATENCIONES PSICOSOCIALES (HU-01 A HU-04)
--- ----------------------------------------------------------------------------
+2. MÓDULO A: ATENCIONES PSICOSOCIALES (HU-01 A HU-04)
+
 
 CREATE TABLE tipos_documento (
     id_tipo_documento SERIAL PRIMARY KEY,
@@ -377,9 +376,9 @@ CREATE TABLE seguimientos (
 
 CREATE INDEX idx_seguimientos_atencion_cronologico ON seguimientos(id_atencion, fecha_seguimiento ASC, numero_sesion ASC);
 
--- ----------------------------------------------------------------------------
--- 3. MÓDULO B: PROSPECTOS Y MESAS SECTORIALES (PBI007 A PBI012)
--- ----------------------------------------------------------------------------
+
+3. MÓDULO B: PROSPECTOS Y MESAS SECTORIALES (PBI007 A PBI012)
+
 
 CREATE TABLE mesas_sectoriales (
     id_mesa SERIAL PRIMARY KEY,
@@ -415,7 +414,7 @@ CREATE TABLE organizaciones (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Índice único funcional para advertir/evitar duplicados por nombre y país (PBI007)
+.Índice único funcional para advertir/evitar duplicados por nombre y país (PBI007)
 CREATE UNIQUE INDEX uq_organizacion_nombre_pais ON organizaciones (LOWER(TRIM(nombre_organizacion)), LOWER(TRIM(pais)));
 CREATE INDEX idx_organizaciones_mesa_estado ON organizaciones(id_mesa, estado_vinculacion);
 
@@ -489,9 +488,9 @@ CREATE TABLE programacion_contactos (
     )
 );
 
--- ----------------------------------------------------------------------------
--- 4. DATOS SEMILLA PARAMÉTRICOS INICIALES
--- ----------------------------------------------------------------------------
+
+4. DATOS SEMILLA PARAMÉTRICOS INICIALES
+
 
 INSERT INTO roles (nombre_rol, descripcion) VALUES
 ('ADMINISTRADOR', 'Gestión de perfiles, permisos y consulta de bitácora de auditoría'),
@@ -522,9 +521,8 @@ INSERT INTO tipos_entidad (nombre_tipo, descripcion) VALUES
 ('Institución Educativa', 'Universidad, centro de investigación o academia'),
 ('ONG / Fundación', 'Organización sin ánimo de lucro');
 
--- ----------------------------------------------------------------------------
--- 5. VISTAS DE INDICADORES (HU-04 y PBI012)
--- ----------------------------------------------------------------------------
+
+5. VISTAS DE INDICADORES (HU-04 y PBI012)
 
 CREATE VIEW vw_indicadores_psicosociales AS
 SELECT
