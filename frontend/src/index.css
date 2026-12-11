@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-crema text-espresso;
+    margin: 0;
+    min-width: 320px;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  /* Scrollbar institucional */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-crema;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-arena rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-terracota;
+  }
+}
+
+@layer utilities {
+  .font-serif {
+    font-family: "Georgia", "Times New Roman", serif;
+  }
+
+  .soft-card {
+    @apply rounded-2xl border border-arena/80 bg-white shadow-[0_8px_24px_rgba(72,45,40,0.035)];
+  }
+
+  .eyebrow {
+    @apply text-[10px] font-bold uppercase tracking-[0.18em] text-terracota;
+  }
+}
